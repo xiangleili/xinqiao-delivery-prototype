@@ -6111,7 +6111,7 @@ function openEditOrderModal(itemId) {
       <div class="form-field">
         <label><span class="req">*</span>产品</label>
         <select class="select" id="edProd" onchange="syncEditOrderInvReq()" ${shipped > 0 ? 'disabled' : ''}>
-          ${state.products.filter(p => p.enabled !== false || p.code === it.productCode).map(p => `<option value="${p.id}" ${p.code === it.productCode ? 'selected' : ''}>${p.inventoryCode || p.code} ${p.name}（${getProductTypeName(p.type)}）</option>`).join('')}
+          ${state.products.filter(p => p.enabled !== false || p.code === it.productCode).map(p => `<option value="${p.id}" ${p.code === it.productCode ? 'selected' : ''}>${p.code} ${p.name}</option>`).join('')}
         </select>
       </div>
       <div class="form-field"><label><span class="req">*</span>订单数量 (kg)</label><input class="input" type="number" min="${Math.max(1, shipped)}" id="edQty" value="${it.orderQty}" /></div>
@@ -6378,7 +6378,7 @@ function getCustomerAddresses(cust) {
 
 function formatCustAddrOption(a) {
   const area = [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('');
-  return `${a.unit || ''}${a.unit && area ? ' · ' : ''}${area}${a.receiver ? `（${a.receiver}）` : ''}`;
+  return `${a.unit || ''}${a.unit && area ? ' · ' : ''}${area}`;
 }
 
 function getSelectedCreateCustomer() {
@@ -6438,7 +6438,7 @@ function renderCreatePage() {
   const creatorSel = document.getElementById('inpCreator');
   const salesUsers = state.users.filter(u => u.dept === document.getElementById('inpDept').value || u.role === 'SALES');
   creatorSel.innerHTML = (salesUsers.length ? salesUsers : state.users)
-    .map(u => `<option value="${u.name}">${u.name}（${u.dept}）</option>`).join('');
+    .map(u => `<option value="${u.name}">${u.name}</option>`).join('');
 
   const orderDate = document.getElementById('inpOrderDate')?.value || '';
   const defReqDate = document.getElementById('inpReqDate')?.value || '';
@@ -6493,8 +6493,7 @@ function filterCombo(type) {
     const list = state.customers.filter(c => c.enabled !== false && (c.name.toLowerCase().includes(kw) || c.region.toLowerCase().includes(kw)));
     drop.innerHTML = list.length ? list.map(c => `
       <div class="combo-opt" onclick="selectCustomer(${c.id})">
-        <div class="combo-opt-main"><span>${c.name}</span><span class="el-tag el-tag-info">${getCustomerAddresses(c).length}个地址</span></div>
-        <div class="combo-opt-sub">${c.receiver} · ${c.phone}</div>
+        <div class="combo-opt-main"><span>${c.name}</span></div>
       </div>
     `).join('') : `<div class="combo-opt muted">无可用客户</div>`;
   } else if (type === 'dept') {
@@ -6502,7 +6501,7 @@ function filterCombo(type) {
     const list = state.departments.filter(d => d.name.toLowerCase().includes(kw));
     drop.innerHTML = list.map(d => `
       <div class="combo-opt" onclick="selectDept('${d.name}')">
-        <div class="combo-opt-main"><span>${d.name}</span><span class="muted">${d.manager}</span></div>
+        <div class="combo-opt-main"><span>${d.name}</span></div>
       </div>
     `).join('');
   }
@@ -8351,7 +8350,7 @@ function renderMasterTable() {
       return `
       <tr>
         <td class="fw-500 text-main">${c.name}</td>
-        <td>${first.unit || c.name}${addrs.length > 1 ? ` <span class="muted" style="font-size:11.5px;">（共${addrs.length}个地址）</span>` : ''}</td>
+        <td>${first.unit || c.name}</td>
         <td>${first.receiver || c.receiver || '-'} / ${first.phone || c.phone || '-'}</td>
         <td class="muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;" title="${allTip}">${firstArea}</td>
         <td>
