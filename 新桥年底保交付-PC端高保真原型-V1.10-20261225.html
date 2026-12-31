@@ -5979,7 +5979,7 @@ function openTimelineDrawer(itemId) {
     if (!content) return `<div class="plain ${cls}">${row}</div>`;
     return `<details class="${cls}" ${cls==='now'?'open':''}><summary>${row}</summary><div class="ord-more">${content}</div></details>`;
   }
-  const order = node('订单登记',it.creatorName,'已处理',fields([['下单日期',it.orderDate],['下单人',it.creatorName],['到货区域',it.region],['备注',it.orderRemark]]));
+  const order = node('订单登记',it.creatorName,'已处理',fields([['下单日期',it.orderDate],['下单人',it.creatorName],['收货地址',it.receiveAddr || it.region],['备注',it.orderRemark]]));
   const extra = {
     PURCHASE: [['是否已评价选用',it.needTechEval == null ? '' : it.needTechEval ? '是' : '否']],
     TECH_EVAL: [['收到标样日期',it.evalReqDate],['收到待评价样品日期',it.evalSampleDate],['送样部门',it.evalSendDept]],
@@ -6085,7 +6085,19 @@ function openEditOrderModal(itemId) {
   if (!canOrder('edit')) return showToast('无权执行此操作', 'error');
   if (!it || it.isVoided || it.currentStage === 'DONE' || isItemClosed(it)) return showToast('订单已结束，无法操作', 'error');
   const shipped = getShippedQty(it);
-  const leadDays = daysBetween(it.orderDate, it.requiredDate);
+  const cust = state.customers.find(c => c.name === it.customerName);
+  const custAddrs = getCustomerAddresses(cust);
+  const curFullAddr = it.receiveAddr || it.region || '';
+  const matchedAddr = custAddrs.find(a => {
+    const full = [a.unit, [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('')].filter(Boolean).join(' · ');
+    return full === curFullAddr || (a.detail && curFullAddr.includes(a.detail));
+  }) || custAddrs[0];
+  const selectedAddrId = matchedAddr ? matchedAddr.id : '__legacy__';
+  const addrOptionsHtml = [
+    ...(!matchedAddr && curFullAddr ? [`<option value="__legacy__" selected>${curFullAddr}</option>`] : []),
+    ...custAddrs.map(a => `<option value="${a.id}" ${a.id === selectedAddrId ? 'selected' : ''}>${formatCustAddrOption(a)}</option>`)
+  ].join('');
+
   document.getElementById('modalBox').classList.remove('modal-lg');
   document.getElementById('modalTitle').textContent = '编辑订单明细';
   document.getElementById('modalBody').innerHTML = `
@@ -6093,10 +6105,8 @@ function openEditOrderModal(itemId) {
       <div class="form-field"><label>订单编号</label><input class="input" value="${it.orderNo}" disabled /></div>
       <div class="form-field"><label>存货编码</label><input class="input" id="edInvCode" value="${it.inventoryCode || ''}" placeholder="随产品自动带出" disabled title="存货编码来自产品管理，如需修改请前往基础资料-产品管理" /></div>
       <div class="form-field" style="grid-column:span 2;">
-        <label><span class="req">*</span>客户名称</label>
-        <select class="select" id="edCustomer">
-          ${state.customers.filter(c => c.enabled !== false || c.name === it.customerName).map(c => `<option value="${c.name}" ${c.name === it.customerName ? 'selected' : ''}>${c.name}</option>`).join('')}
-        </select>
+        <label>客户名称</label>
+        <input class="input" id="edCustomer" value="${it.customerName}" disabled title="客户名称建单后不可修改" />
       </div>
       <div class="form-field">
         <label><span class="req">*</span>产品</label>
@@ -6105,11 +6115,18 @@ function openEditOrderModal(itemId) {
         </select>
       </div>
       <div class="form-field"><label><span class="req">*</span>订单数量 (kg)</label><input class="input" type="number" min="${Math.max(1, shipped)}" id="edQty" value="${it.orderQty}" /></div>
-      <div class="form-field"><label><span class="req">*</span>下单日期</label><input class="input" type="date" id="edOrderDate" value="${it.orderDate}" disabled title="下单日期建单后不可修改" /></div>
-      <div class="form-field"><label><span class="req">*</span>要求到货日期</label><input class="input" type="date" id="edReqDate" value="${it.requiredDate}" disabled title="请在订单台账中单独修改交期" /></div>
+      <div class="form-field"><label>下单日期</label><input class="input" type="date" id="edOrderDate" value="${it.orderDate}" disabled title="下单日期建单后不可修改" /></div>
+      <div class="form-field"><label><span class="req">*</span>要求到货日期</label><input class="input" type="date" id="edReqDate" value="${it.requiredDate}" onchange="syncEditOrderNature()" /></div>
       <div class="form-field"><label>订单性质</label><input class="input" id="edNature" value="${getOrderNatureLabel(it)}" disabled /></div>
-      <div class="form-field"><label>到货地点</label><input class="input" id="edRegion" value="${it.region || ''}" /></div>
-      <div class="form-field" style="grid-column:span 2;"><label>业务员</label><input class="input" id="edCreator" value="${it.creatorName || ''}" /></div>
+      <div class="form-field"><label>业务员</label><input class="input" id="edCreator" value="${it.creatorName || ''}" /></div>
+      <div class="form-field" style="grid-column:span 2;">
+        <label><span class="req">*</span>收货地址</label>
+        <select class="select" id="edReceiveAddr">${addrOptionsHtml || '<option value="">暂无可用收货地址</option>'}</select>
+      </div>
+      <div class="form-field" style="grid-column:span 2;">
+        <label>备注</label>
+        <textarea class="input" id="edRemark" style="width:100%;min-height:60px;resize:vertical;" placeholder="请输入订单备注（选填）">${it.orderRemark || ''}</textarea>
+      </div>
     </div>
   `;
   document.getElementById('modalFooter').innerHTML = `
@@ -6124,21 +6141,37 @@ function saveOrderEdit(itemId) {
   if (!canOrder('edit')) return showToast('无权执行此操作', 'error');
   if (!it || it.isVoided || it.currentStage === 'DONE' || isItemClosed(it)) return showToast('订单已结束，无法操作', 'error');
   const orderDate = it.orderDate;
-  const reqDate = it.requiredDate;
+  const reqDate = document.getElementById('edReqDate').value;
   const qty = Number(document.getElementById('edQty').value);
   const shipped = getShippedQty(it);
-  if (!orderDate || !reqDate || daysBetween(orderDate, reqDate) < 0) return showToast('请填写有效的下单日期与要求到货日期', 'error');
+  if (!orderDate || !reqDate || daysBetween(orderDate, reqDate) < 0) return showToast('要求到货日期不能早于下单日期', 'error');
   if (!qty || qty < shipped) return showToast(`订单数量不能小于已发货量 (${shipped} kg)`, 'error');
 
   const changes = [];
-  const newCustomer = document.getElementById('edCustomer').value;
-  if (it.customerName !== newCustomer) changes.push(`客户：${it.customerName} → ${newCustomer}`);
   if (it.orderQty !== qty) changes.push(`数量：${it.orderQty} → ${qty} kg`);
+  if (it.requiredDate !== reqDate) {
+    if (!it.originalRequiredDate) it.originalRequiredDate = it.requiredDate;
+    changes.push(`要求到货日期：${it.requiredDate} → ${reqDate}`);
+  }
 
-  it.customerName = newCustomer;
+  const cust = state.customers.find(c => c.name === it.customerName);
+  const custAddrs = getCustomerAddresses(cust);
+  const addrId = document.getElementById('edReceiveAddr')?.value || '';
+  const chosenAddr = custAddrs.find(a => a.id === addrId);
+  if (chosenAddr) {
+    const newRegion = `${(chosenAddr.prov || '').replace(/[省市]$/, '')}${(chosenAddr.city || '').replace(/[市州]$/, '')}`;
+    const newFullAddr = [chosenAddr.unit, [chosenAddr.prov, chosenAddr.city, chosenAddr.dist, chosenAddr.detail].filter(Boolean).join('')].filter(Boolean).join(' · ');
+    if ((it.receiveAddr || '') !== newFullAddr) changes.push(`收货地址：${it.receiveAddr || it.region || '-'} → ${newFullAddr}`);
+    it.region = newRegion || it.region;
+    it.receiveAddr = newFullAddr;
+  }
+
+  const newRemark = (document.getElementById('edRemark')?.value || '').trim();
+  if ((it.orderRemark || '') !== newRemark) changes.push(`备注：${newRemark || '清空'}`);
+
   it.requiredDate = reqDate;
   it.orderQty = qty;
-  it.region = document.getElementById('edRegion').value.trim();
+  it.orderRemark = newRemark;
   it.creatorName = document.getElementById('edCreator').value.trim();
 
   if (shipped === 0) {
