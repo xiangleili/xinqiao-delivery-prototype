@@ -2457,7 +2457,9 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
               </div>
               <div class="search-item order-extra-filter is-collapsed">
                 <label>业务员：</label>
-                <input class="input" id="orderCreatorFilter" placeholder="请输入业务员姓名" oninput="renderOrdersTable()" />
+                <select class="select" id="orderCreatorFilter" onchange="renderOrdersTable()">
+                  <option value="">全部</option>
+                </select>
               </div>
               <div class="search-item order-extra-filter is-collapsed">
                 <label>订单性质<span class="tip-wrap"><iconify-icon icon="material-symbols:help-outline" width="14"></iconify-icon><span class="tip-pop"><b>订单性质口径（固定不变，按工作日计算，不含周六日及法定节假日）</b><br/>按「要求到货日期 - 下单日期」计算：<br/>· 紧急订单：≤ 5 工作日<br/>· 正常订单：&gt; 5 工作日<br/>用于区分非主观因素导致临期及统计客户紧急单占比</span></span>：</label>
@@ -5390,7 +5392,23 @@ function toggleOrderTree(rootId) {
   renderOrdersTable();
 }
 
+function getSalespersonNames(extraName) {
+  const fromUsers = state.users.filter(u => u.role === 'SALES' || u.dept === '市场运营中心').map(u => u.name);
+  const fromItems = state.items.map(x => x.creatorName).filter(Boolean);
+  const all = [...fromUsers, ...fromItems, ...(extraName ? [extraName] : [])].map(s => String(s || '').trim()).filter(Boolean);
+  return Array.from(new Set(all));
+}
+
+function syncOrderCreatorFilterOptions() {
+  const sel = document.getElementById('orderCreatorFilter');
+  if (!sel) return;
+  const prev = sel.value || '';
+  const names = getSalespersonNames();
+  sel.innerHTML = '<option value="">全部</option>' + names.map(n => `<option value="${n}" ${n === prev ? 'selected' : ''}>${n}</option>`).join('');
+}
+
 function renderOrdersTable() {
+  syncOrderCreatorFilterOptions();
   document.querySelectorAll('#page-orders [data-order-action]').forEach(btn => {
     btn.style.display = canOrder(btn.dataset.orderAction) ? '' : 'none';
   });
@@ -6118,7 +6136,12 @@ function openEditOrderModal(itemId) {
       <div class="form-field"><label>下单日期</label><input class="input" type="date" id="edOrderDate" value="${it.orderDate}" disabled title="下单日期建单后不可修改" /></div>
       <div class="form-field"><label><span class="req">*</span>要求到货日期</label><input class="input" type="date" id="edReqDate" value="${it.requiredDate}" onchange="syncEditOrderNature()" /></div>
       <div class="form-field"><label>订单性质</label><input class="input" id="edNature" value="${getOrderNatureLabel(it)}" disabled /></div>
-      <div class="form-field"><label>业务员</label><input class="input" id="edCreator" value="${it.creatorName || ''}" /></div>
+      <div class="form-field">
+        <label>业务员</label>
+        <select class="select" id="edCreator">
+          ${getSalespersonNames(it.creatorName).map(name => `<option value="${name}" ${name === (it.creatorName || '') ? 'selected' : ''}>${name}</option>`).join('')}
+        </select>
+      </div>
       <div class="form-field" style="grid-column:span 2;">
         <label><span class="req">*</span>收货地址</label>
         <select class="select" id="edReceiveAddr">${addrOptionsHtml || '<option value="">暂无可用收货地址</option>'}</select>
