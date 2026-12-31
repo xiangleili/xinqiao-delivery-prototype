@@ -8363,9 +8363,10 @@ function renderMasterTable() {
       return c.name.toLowerCase().includes(kw) || cname.toLowerCase().includes(kw) || cphone.includes(kw);
     });
     count = list.length;
-    thead.innerHTML = `<tr><th>客户名称</th><th style="width:140px;">联系人姓名</th><th style="width:160px;">联系人电话</th><th style="width:110px;">状态</th><th class="col-action" style="width:120px;">操作</th></tr>`;
-    tbody.innerHTML = list.map(c => `
+    thead.innerHTML = `<tr><th style="width:60px;text-align:center;">序号</th><th style="width:32%;">客户名称</th><th style="width:18%;">联系人姓名</th><th style="width:20%;">联系人电话</th><th style="width:14%;">状态</th><th class="col-action" style="width:16%;">操作</th></tr>`;
+    tbody.innerHTML = list.map((c, idx) => `
       <tr>
+        <td style="text-align:center;">${idx + 1}</td>
         <td class="fw-500 text-main">${c.name}</td>
         <td>${c.contactName || '-'}</td>
         <td>${c.contactPhone || '-'}</td>
@@ -8389,7 +8390,7 @@ function renderMasterTable() {
   } else if (tab === 'products') {
     const list = state.products.filter(p => (p.inventoryCode || '').toLowerCase().includes(kw) || p.code.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || (p.remark || '').toLowerCase().includes(kw));
     count = list.length;
-    thead.innerHTML = `<tr><th>存货编码</th><th>产品编号</th><th>产品名称</th><th>产品类型</th><th style="width:96px;">状态</th><th>备注</th><th class="col-action" style="width:120px;">操作</th></tr>`;
+    thead.innerHTML = `<tr><th style="width:13%;">存货编码</th><th style="width:12%;">产品编号</th><th style="width:21%;">产品名称</th><th style="width:10%;">产品类型</th><th style="width:11%;">状态</th><th style="width:23%;">备注</th><th class="col-action" style="width:10%;">操作</th></tr>`;
     tbody.innerHTML = list.map(p => `
       <tr>
         <td class="fw-500 text-main">${p.inventoryCode || '-'}</td>
@@ -8417,7 +8418,7 @@ function renderMasterTable() {
   } else if (tab === 'departments') {
     const flatTree = buildDeptTreeRows(kw);
     count = flatTree.length;
-    thead.innerHTML = `<tr><th>部门名称</th><th>负责人</th><th>成员数</th><th>状态</th><th class="col-action" style="width:110px;">操作</th></tr>`;
+    thead.innerHTML = `<tr><th style="width:34%;">部门名称</th><th style="width:20%;">负责人</th><th style="width:14%;">成员数</th><th style="width:14%;">状态</th><th class="col-action" style="width:18%;">操作</th></tr>`;
     tbody.innerHTML = flatTree.length ? flatTree.map(({ dept, level, hasChildren, expanded }) => `
       <tr>
         <td>
@@ -8474,7 +8475,7 @@ function renderMasterTable() {
   } else if (tab === 'users') {
     const list = state.users.filter(u => u.name.includes(kw) || u.dept.includes(kw) || (u.loginAccount || '').toLowerCase().includes(kw) || u.mobile.includes(kw));
     count = list.length;
-    thead.innerHTML = `<tr><th>用户姓名</th><th>账号</th><th>手机号码</th><th>所属部门</th><th>角色</th><th>环节默认负责人</th><th class="col-action" style="width:110px;">操作</th></tr>`;
+    thead.innerHTML = `<tr><th style="width:12%;">用户姓名</th><th style="width:15%;">账号</th><th style="width:15%;">手机号码</th><th style="width:18%;">所属部门</th><th style="width:13%;">角色</th><th style="width:15%;">环节默认负责人</th><th class="col-action" style="width:12%;">操作</th></tr>`;
     tbody.innerHTML = list.map(u => `
       <tr>
         <td class="fw-500 text-main">${u.name}</td>
