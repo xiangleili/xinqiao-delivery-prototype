@@ -2614,17 +2614,14 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
                 <input class="input" id="inpReceiver" placeholder="-" disabled />
               </div>
 
-              <div class="form-field" style="grid-column: span 4;">
-                <label>默认到货地址（选完自动带入下方各产品行，各行可再单独调整）</label>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                  <select class="select" id="inpAddrProv" style="width:130px;" onchange="onHeaderAddrChange('prov')"></select>
-                  <select class="select" id="inpAddrCity" style="width:130px;" onchange="onHeaderAddrChange('city')"></select>
-                  <select class="select" id="inpAddrDist" style="width:130px;" onchange="onHeaderAddrChange('dist')"></select>
-                  <input class="input" id="inpAddrDetail" style="flex:1;min-width:220px;" placeholder="请输入详细街道、门牌号或分厂名称" oninput="onHeaderAddrChange('detail')" />
-                </div>
+              <div class="form-field" style="grid-column: span 2;">
+                <label><span class="req">*</span>默认收货地址</label>
+                <select class="select" id="inpCustomerAddr" onchange="onHeaderCustomerAddrChange()">
+                  <option value="">请先选择客户</option>
+                </select>
               </div>
 
-              <div class="form-field" style="grid-column: span 4;">
+              <div class="form-field" style="grid-column: span 2;">
                 <label>备注</label>
                 <input class="input" id="inpOrderRemark" placeholder="请输入备注信息" />
               </div>
@@ -2650,7 +2647,7 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
                     <th style="width:110px;"><span class="req">*</span>订单数量 (kg)</th>
                     <th style="width:140px;"><span class="req">*</span>要求到货日期</th>
                     <th style="width:82px;text-align:center;">订单性质</th>
-                    <th style="min-width:340px;">到货地址（省/市/区 + 详细地址）</th>
+                    <th style="min-width:260px;"><span class="req">*</span>收货地址</th>
                     <th class="col-action" style="width:64px;">操作</th>
                   </tr>
                 </thead>
@@ -3083,11 +3080,40 @@ const state = {
   ],
 
   customers: [
-    { id: 1, name: '湖北中烟工业有限责任公司', receiver: '陈明远', phone: '13971028831', region: '湖北武汉', addr: '武汉市东西湖区金山大道1355号', enabled: true },
-    { id: 2, name: '云南中烟工业有限责任公司', receiver: '李文博', phone: '13888149201', region: '云南昆明', addr: '昆明市五华区红锦路367号', enabled: true },
-    { id: 3, name: '浙江中烟工业有限责任公司', receiver: '周晓峰', phone: '13605817742', region: '浙江杭州', addr: '杭州市西湖区中山南路77号', enabled: true },
-    { id: 4, name: '湖南中烟工业有限责任公司', receiver: '彭志强', phone: '13574826619', region: '湖南长沙', addr: '长沙市雨花区万家丽中路三段188号', enabled: true },
-    { id: 5, name: '广东中烟工业有限责任公司', receiver: '林嘉豪', phone: '13826109954', region: '广东广州', addr: '广州市天河区林和西横路186号', enabled: true }
+    {
+      id: 1, name: '湖北中烟工业有限责任公司', receiver: '陈明远', phone: '13971028831', region: '湖北武汉', addr: '武汉市东西湖区金山大道1355号', enabled: true,
+      addresses: [
+        { id: 'addr_1_1', unit: '湖北中烟武汉卷烟厂', receiver: '陈明远', phone: '13971028831', prov: '湖北省', city: '武汉市', dist: '东西湖区', detail: '金山大道1355号' },
+        { id: 'addr_1_2', unit: '湖北中烟襄阳卷烟厂', receiver: '刘建国', phone: '13971028899', prov: '湖北省', city: '襄阳市', dist: '樊城区', detail: '人民西路12号原料库' }
+      ]
+    },
+    {
+      id: 2, name: '云南中烟工业有限责任公司', receiver: '李文博', phone: '13888149201', region: '云南昆明', addr: '昆明市五华区红锦路367号', enabled: true,
+      addresses: [
+        { id: 'addr_2_1', unit: '红云红河昆明卷烟厂', receiver: '李文博', phone: '13888149201', prov: '云南省', city: '昆明市', dist: '五华区', detail: '红锦路367号' },
+        { id: 'addr_2_2', unit: '红塔集团玉溪卷烟厂', receiver: '张晓东', phone: '13888149288', prov: '云南省', city: '玉溪市', dist: '红塔区', detail: '红塔大道118号' }
+      ]
+    },
+    {
+      id: 3, name: '浙江中烟工业有限责任公司', receiver: '周晓峰', phone: '13605817742', region: '浙江杭州', addr: '杭州市西湖区中山南路77号', enabled: true,
+      addresses: [
+        { id: 'addr_3_1', unit: '浙江中烟杭州卷烟厂', receiver: '周晓峰', phone: '13605817742', prov: '浙江省', city: '杭州市', dist: '西湖区', detail: '中山南路77号' },
+        { id: 'addr_3_2', unit: '浙江中烟宁波卷烟厂', receiver: '吴海涛', phone: '13605817790', prov: '浙江省', city: '宁波市', dist: '鄞州区', detail: '宁穿路560号' }
+      ]
+    },
+    {
+      id: 4, name: '湖南中烟工业有限责任公司', receiver: '彭志强', phone: '13574826619', region: '湖南长沙', addr: '长沙市雨花区万家丽中路三段188号', enabled: true,
+      addresses: [
+        { id: 'addr_4_1', unit: '湖南中烟长沙卷烟厂', receiver: '彭志强', phone: '13574826619', prov: '湖南省', city: '长沙市', dist: '雨花区', detail: '万家丽中路三段188号' },
+        { id: 'addr_4_2', unit: '湖南中烟常德卷烟厂', receiver: '胡明轩', phone: '13574826650', prov: '湖南省', city: '常德市', dist: '武陵区', detail: '洞庭大道南段88号' }
+      ]
+    },
+    {
+      id: 5, name: '广东中烟工业有限责任公司', receiver: '林嘉豪', phone: '13826109954', region: '广东广州', addr: '广州市天河区林和西横路186号', enabled: true,
+      addresses: [
+        { id: 'addr_5_1', unit: '广东中烟广州卷烟厂', receiver: '林嘉豪', phone: '13826109954', prov: '广东省', city: '广州市', dist: '天河区', detail: '林和西横路186号' }
+      ]
+    }
   ],
 
   products: [
@@ -6301,75 +6327,69 @@ function buildAreaOptions(list, selected, placeholder) {
   return `<option value="">${placeholder}</option>` + (list || []).map(v => `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}</option>`).join('');
 }
 
-function getHeaderAddrObj() {
-  return {
-    prov: document.getElementById('inpAddrProv')?.value || '',
-    city: document.getElementById('inpAddrCity')?.value || '',
-    dist: document.getElementById('inpAddrDist')?.value || '',
-    detail: (document.getElementById('inpAddrDetail')?.value || '').trim()
-  };
+function getCustomerAddresses(cust) {
+  if (!cust) return [];
+  if (Array.isArray(cust.addresses) && cust.addresses.length) return cust.addresses;
+  const parts = parseCustomerAddressParts(cust.region, cust.addr);
+  return [{
+    id: `addr_${cust.id}_1`,
+    unit: cust.name,
+    receiver: cust.receiver || '-',
+    phone: cust.phone || '-',
+    prov: parts.prov,
+    city: parts.city,
+    dist: parts.dist,
+    detail: parts.detail || cust.addr || ''
+  }];
 }
 
-function syncHeaderAddrSelects(prov, city, dist, detail) {
-  const pEl = document.getElementById('inpAddrProv');
-  const cEl = document.getElementById('inpAddrCity');
-  const dEl = document.getElementById('inpAddrDist');
-  const detEl = document.getElementById('inpAddrDetail');
-  if (!pEl || !cEl || !dEl) return;
-  const provList = Object.keys(CHINA_AREA_TREE);
-  pEl.innerHTML = buildAreaOptions(provList, prov, '选择省');
-  const cities = prov && CHINA_AREA_TREE[prov] ? Object.keys(CHINA_AREA_TREE[prov]) : [];
-  const validCity = cities.includes(city) ? city : (cities[0] || '');
-  cEl.innerHTML = buildAreaOptions(cities, validCity, '选择市');
-  const dists = (prov && validCity && CHINA_AREA_TREE[prov]?.[validCity]) ? CHINA_AREA_TREE[prov][validCity] : [];
-  const validDist = dists.includes(dist) ? dist : (dists[0] || '');
-  dEl.innerHTML = buildAreaOptions(dists, validDist, '选择区/县');
-  if (detEl && detail !== undefined) detEl.value = detail;
+function formatCustAddrOption(a) {
+  const area = [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('');
+  return `${a.unit || ''}${a.unit && area ? ' · ' : ''}${area}${a.receiver ? `（${a.receiver}）` : ''}`;
 }
 
-function onHeaderAddrChange(level) {
-  const cur = getHeaderAddrObj();
-  if (level === 'prov') {
-    const cities = cur.prov && CHINA_AREA_TREE[cur.prov] ? Object.keys(CHINA_AREA_TREE[cur.prov]) : [];
-    const firstCity = cities[0] || '';
-    const firstDist = firstCity ? ((CHINA_AREA_TREE[cur.prov]?.[firstCity] || [])[0] || '') : '';
-    syncHeaderAddrSelects(cur.prov, firstCity, firstDist);
-  } else if (level === 'city') {
-    const dists = (cur.prov && cur.city && CHINA_AREA_TREE[cur.prov]?.[cur.city]) ? CHINA_AREA_TREE[cur.prov][cur.city] : [];
-    syncHeaderAddrSelects(cur.prov, cur.city, dists[0] || '');
+function getSelectedCreateCustomer() {
+  const name = (document.getElementById('inpCustomer')?.value || '').trim();
+  return state.customers.find(c => c.name === name) || null;
+}
+
+function syncCreateHeaderAddrOptions(selectedAddrId) {
+  const sel = document.getElementById('inpCustomerAddr');
+  if (!sel) return;
+  const cust = getSelectedCreateCustomer();
+  if (!cust) {
+    sel.innerHTML = '<option value="">请先选择客户</option>';
+    return;
   }
-  const latest = getHeaderAddrObj();
+  const list = getCustomerAddresses(cust);
+  const chosenId = (selectedAddrId && list.some(a => a.id === selectedAddrId)) ? selectedAddrId : (list[0]?.id || '');
+  sel.innerHTML = list.map(a => `<option value="${a.id}" ${a.id === chosenId ? 'selected' : ''}>${formatCustAddrOption(a)}</option>`).join('');
+  const chosen = list.find(a => a.id === chosenId);
+  if (chosen && document.getElementById('inpReceiver')) {
+    document.getElementById('inpReceiver').value = `${chosen.receiver || '-'} / ${chosen.phone || '-'}`;
+  }
+}
+
+function onHeaderCustomerAddrChange() {
+  const cust = getSelectedCreateCustomer();
+  if (!cust) return;
+  const addrId = document.getElementById('inpCustomerAddr')?.value || '';
+  const list = getCustomerAddresses(cust);
+  const chosen = list.find(a => a.id === addrId);
+  if (chosen && document.getElementById('inpReceiver')) {
+    document.getElementById('inpReceiver').value = `${chosen.receiver || '-'} / ${chosen.phone || '-'}`;
+  }
   state.createRows.forEach(r => {
-    if (!r.addrCustom) {
-      r.addrProv = latest.prov;
-      r.addrCity = latest.city;
-      r.addrDist = latest.dist;
-      r.addrDetail = latest.detail;
-    }
+    if (!r.addrCustom) r.addrId = addrId;
   });
   renderCreatePage();
 }
 
-function updateCreateRowAddr(uid, field, val) {
+function updateCreateRowAddrId(uid, addrId) {
   const row = state.createRows.find(r => r.uid === uid);
   if (!row) return;
+  row.addrId = addrId;
   row.addrCustom = true;
-  if (field === 'prov') {
-    row.addrProv = val;
-    const cities = val && CHINA_AREA_TREE[val] ? Object.keys(CHINA_AREA_TREE[val]) : [];
-    row.addrCity = cities[0] || '';
-    row.addrDist = row.addrCity ? ((CHINA_AREA_TREE[val]?.[row.addrCity] || [])[0] || '') : '';
-    renderCreatePage();
-  } else if (field === 'city') {
-    row.addrCity = val;
-    const dists = (row.addrProv && val && CHINA_AREA_TREE[row.addrProv]?.[val]) ? CHINA_AREA_TREE[row.addrProv][val] : [];
-    row.addrDist = dists[0] || '';
-    renderCreatePage();
-  } else if (field === 'dist') {
-    row.addrDist = val;
-  } else if (field === 'detail') {
-    row.addrDetail = val;
-  }
 }
 
 function getCreateRowNatureHtml(orderDate, reqDate) {
@@ -6382,10 +6402,6 @@ function getCreateRowNatureHtml(orderDate, reqDate) {
 }
 
 function renderCreatePage() {
-  const pEl = document.getElementById('inpAddrProv');
-  if (pEl && !pEl.options.length) {
-    syncHeaderAddrSelects('', '', '', '');
-  }
   const creatorSel = document.getElementById('inpCreator');
   const salesUsers = state.users.filter(u => u.dept === document.getElementById('inpDept').value || u.role === 'SALES');
   creatorSel.innerHTML = (salesUsers.length ? salesUsers : state.users)
@@ -6393,13 +6409,17 @@ function renderCreatePage() {
 
   const orderDate = document.getElementById('inpOrderDate')?.value || '';
   const defReqDate = document.getElementById('inpReqDate')?.value || '';
-  const provList = Object.keys(CHINA_AREA_TREE);
+  const cust = getSelectedCreateCustomer();
+  const custAddrs = getCustomerAddresses(cust);
+  const hdrAddrId = document.getElementById('inpCustomerAddr')?.value || (custAddrs[0]?.id || '');
 
   const tbody = document.getElementById('createItemsTbody');
   tbody.innerHTML = state.createRows.map((row, idx) => {
     const rDate = row.requiredDate || defReqDate;
-    const cities = row.addrProv && CHINA_AREA_TREE[row.addrProv] ? Object.keys(CHINA_AREA_TREE[row.addrProv]) : [];
-    const dists = (row.addrProv && row.addrCity && CHINA_AREA_TREE[row.addrProv]?.[row.addrCity]) ? CHINA_AREA_TREE[row.addrProv][row.addrCity] : [];
+    const rowAddrId = (row.addrId && custAddrs.some(a => a.id === row.addrId)) ? row.addrId : hdrAddrId;
+    const addrSelectHtml = custAddrs.length
+      ? `<select class="select" style="width:100%;" onchange="updateCreateRowAddrId(${row.uid}, this.value)">${custAddrs.map(a => `<option value="${a.id}" ${a.id === rowAddrId ? 'selected' : ''}>${formatCustAddrOption(a)}</option>`).join('')}</select>`
+      : `<select class="select" style="width:100%;" disabled><option value="">请先选择客户</option></select>`;
     return `
     <tr>
       <td>${idx + 1}</td>
@@ -6417,14 +6437,7 @@ function renderCreatePage() {
       <td><input class="input" type="number" min="1" style="width:88px" value="${row.qty}" onchange="updateCreateRowQty(${row.uid}, this.value)" /></td>
       <td><input class="input" type="date" style="width:132px" value="${rDate}" onchange="updateCreateRowReqDate(${row.uid}, this.value)" /></td>
       <td style="text-align:center;">${getCreateRowNatureHtml(orderDate, rDate)}</td>
-      <td>
-        <div style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap;">
-          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'prov', this.value)">${buildAreaOptions(provList, row.addrProv || '', '省')}</select>
-          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'city', this.value)">${buildAreaOptions(cities, row.addrCity || '', '市')}</select>
-          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'dist', this.value)">${buildAreaOptions(dists, row.addrDist || '', '区/县')}</select>
-          <input class="input" style="min-width:130px;flex:1;" value="${row.addrDetail || ''}" placeholder="详细地址" oninput="updateCreateRowAddr(${row.uid}, 'detail', this.value)" />
-        </div>
-      </td>
+      <td>${addrSelectHtml}</td>
       <td class="col-action">
         <div class="table-actions">
           <button class="btn-link danger" onclick="removeCreateRow(${row.uid})">删除</button>
@@ -6447,7 +6460,7 @@ function filterCombo(type) {
     const list = state.customers.filter(c => c.enabled !== false && (c.name.toLowerCase().includes(kw) || c.region.toLowerCase().includes(kw)));
     drop.innerHTML = list.length ? list.map(c => `
       <div class="combo-opt" onclick="selectCustomer(${c.id})">
-        <div class="combo-opt-main"><span>${c.name}</span><span class="el-tag el-tag-info">${c.region}</span></div>
+        <div class="combo-opt-main"><span>${c.name}</span><span class="el-tag el-tag-info">${getCustomerAddresses(c).length}个地址</span></div>
         <div class="combo-opt-sub">${c.receiver} · ${c.phone}</div>
       </div>
     `).join('') : `<div class="combo-opt muted">无可用客户</div>`;
@@ -6465,16 +6478,12 @@ function selectCustomer(id) {
   const c = state.customers.find(x => x.id === id);
   if (!c) return;
   document.getElementById('inpCustomer').value = c.name;
-  document.getElementById('inpReceiver').value = `${c.receiver} / ${c.phone}`;
-  const parts = parseCustomerAddressParts(c.region, c.addr);
-  syncHeaderAddrSelects(parts.prov, parts.city, parts.dist, parts.detail);
+  const list = getCustomerAddresses(c);
+  const firstId = list[0]?.id || '';
+  syncCreateHeaderAddrOptions(firstId);
   state.createRows.forEach(r => {
-    if (!r.addrCustom) {
-      r.addrProv = parts.prov;
-      r.addrCity = parts.city;
-      r.addrDist = parts.dist;
-      r.addrDetail = parts.detail;
-    }
+    r.addrId = firstId;
+    r.addrCustom = false;
   });
   closeAllCombos();
   renderCreatePage();
@@ -6519,11 +6528,11 @@ document.addEventListener('click', e => {
 });
 function addProductRow() {
   const defDate = document.getElementById('inpReqDate')?.value || '2026-12-10';
-  const hdrAddr = getHeaderAddrObj();
+  const hdrAddrId = document.getElementById('inpCustomerAddr')?.value || '';
   state.createRows.push({
     uid: Date.now() + Math.floor(Math.random() * 1000),
     productId: null, inventoryCode: '', code: '', name: '', type: '', qty: 50, requiredDate: defDate,
-    addrProv: hdrAddr.prov, addrCity: hdrAddr.city, addrDist: hdrAddr.dist, addrDetail: hdrAddr.detail, addrCustom: false
+    addrId: hdrAddrId, addrCustom: false
   });
   renderCreatePage();
 }
@@ -6551,13 +6560,15 @@ function syncDefaultRowReqDate() {
 function submitNewOrder() {
   if (!canOrder('create')) return showToast('无权执行此操作', 'error');
   const customerName = document.getElementById('inpCustomer').value.trim();
+  const cust = state.customers.find(c => c.name === customerName);
   const orderDate = document.getElementById('inpOrderDate').value;
   const reqDate = document.getElementById('inpReqDate').value;
   const creatorName = document.getElementById('inpCreator').value || '张三';
   const deptName = document.getElementById('inpDept')?.value || '市场运营中心';
-  const hdrAddr = getHeaderAddrObj();
+  const custAddrs = getCustomerAddresses(cust);
+  const hdrAddrId = document.getElementById('inpCustomerAddr')?.value || (custAddrs[0]?.id || '');
 
-  if (!customerName) return showToast('请选择客户名称', 'error');
+  if (!customerName || !cust) return showToast('请选择客户名称', 'error');
   if (!orderDate) return showToast('请选择下单日期', 'error');
   const validRows = state.createRows.filter(r => r.code && r.qty > 0);
   if (!validRows.length) return showToast('请至少填写 1 条有效产品明细', 'error');
@@ -6572,17 +6583,14 @@ function submitNewOrder() {
   const orderNo = '20261203' + String(Math.floor(10000000 + Math.random() * 89999999));
   let firstNewItem = null;
   validRows.forEach((r, i) => {
-    const p = r.addrProv || hdrAddr.prov || '';
-    const c = r.addrCity || hdrAddr.city || '';
-    const d = r.addrDist || hdrAddr.dist || '';
-    const det = (r.addrDetail !== undefined ? r.addrDetail : hdrAddr.detail) || '';
-    const rowRegion = (p || c) ? `${p.replace(/[省市]$/, '')}${c.replace(/[市州]$/, '')}` : '湖北武汉';
-    const rowFullAddr = [p, c, d, det].filter(Boolean).join('');
+    const addrObj = custAddrs.find(a => a.id === (r.addrId || hdrAddrId)) || custAddrs[0];
+    const rowRegion = addrObj ? `${(addrObj.prov || '').replace(/[省市]$/, '')}${(addrObj.city || '').replace(/[市州]$/, '')}` : (cust.region || '湖北武汉');
+    const rowFullAddr = addrObj ? [addrObj.unit, [addrObj.prov, addrObj.city, addrObj.dist, addrObj.detail].filter(Boolean).join('')].filter(Boolean).join(' · ') : (cust.addr || rowRegion);
     const rowReqDate = r.requiredDate || reqDate;
     const newItem = {
       id: Date.now() + i, orderNo, customerName, creatorName, deptName, orderDate, requiredDate: rowReqDate,
       originalRequiredDate: rowReqDate,
-      region: rowRegion, receiveAddr: rowFullAddr || rowRegion,
+      region: rowRegion, receiveAddr: rowFullAddr,
       inventoryCode: r.inventoryCode || '', productCode: r.code, productName: r.name, productType: r.type, orderQty: r.qty,
       currentStage: 'WAREHOUSE', stageEnteredDate: TODAY,
       involvePurchase: null, involveTechEval: null, involveRawQc: null, involveProduction: null,
@@ -8295,16 +8303,24 @@ function renderMasterTable() {
 
   let count = 0;
   if (tab === 'customers') {
-    const list = state.customers.filter(c => c.name.toLowerCase().includes(kw) || c.region.toLowerCase().includes(kw) || c.receiver.includes(kw));
+    const list = state.customers.filter(c => {
+      const addrs = getCustomerAddresses(c);
+      return c.name.toLowerCase().includes(kw) || c.region.toLowerCase().includes(kw) || c.receiver.includes(kw)
+        || addrs.some(a => (a.unit || '').toLowerCase().includes(kw) || (a.detail || '').toLowerCase().includes(kw) || (a.receiver || '').includes(kw));
+    });
     count = list.length;
-    thead.innerHTML = `<tr><th>客户名称</th><th>收货人</th><th>联系电话</th><th>到货区域</th><th>详细地址</th><th style="width:96px;">状态</th><th class="col-action" style="width:120px;">操作</th></tr>`;
-    tbody.innerHTML = list.map(c => `
+    thead.innerHTML = `<tr><th>客户名称</th><th>默认收货单位</th><th>收货人 / 电话</th><th>收货地址</th><th style="width:96px;">状态</th><th class="col-action" style="width:120px;">操作</th></tr>`;
+    tbody.innerHTML = list.map(c => {
+      const addrs = getCustomerAddresses(c);
+      const first = addrs[0] || {};
+      const firstArea = [first.prov, first.city, first.dist, first.detail].filter(Boolean).join('') || c.addr || '-';
+      const allTip = addrs.map((a, idx) => `${idx + 1}. ${formatCustAddrOption(a)}`).join('&#10;');
+      return `
       <tr>
         <td class="fw-500 text-main">${c.name}</td>
-        <td>${c.receiver}</td>
-        <td>${c.phone}</td>
-        <td>${c.region}</td>
-        <td class="muted">${c.addr}</td>
+        <td>${first.unit || c.name}${addrs.length > 1 ? ` <span class="muted" style="font-size:11.5px;">（共${addrs.length}个地址）</span>` : ''}</td>
+        <td>${first.receiver || c.receiver || '-'} / ${first.phone || c.phone || '-'}</td>
+        <td class="muted" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;" title="${allTip}">${firstArea}</td>
         <td>
           <label class="flex-row" style="cursor:pointer;">
             <label class="switch">
@@ -8321,7 +8337,8 @@ function renderMasterTable() {
           </div>
         </td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
   } else if (tab === 'products') {
     const list = state.products.filter(p => (p.inventoryCode || '').toLowerCase().includes(kw) || p.code.toLowerCase().includes(kw) || p.name.toLowerCase().includes(kw) || (p.remark || '').toLowerCase().includes(kw));
     count = list.length;
@@ -8893,27 +8910,113 @@ function saveRolePerm(roleId) {
   showToast('权限配置已保存');
 }
 
+let draftCustomerAddrs = [];
+
+function renderCustomerAddrDrafts() {
+  const host = document.getElementById('mcAddrListHost');
+  if (!host) return;
+  const provList = Object.keys(CHINA_AREA_TREE);
+  host.innerHTML = draftCustomerAddrs.map((a, idx) => {
+    const cities = a.prov && CHINA_AREA_TREE[a.prov] ? Object.keys(CHINA_AREA_TREE[a.prov]) : [];
+    const dists = (a.prov && a.city && CHINA_AREA_TREE[a.prov]?.[a.city]) ? CHINA_AREA_TREE[a.prov][a.city] : [];
+    return `
+      <div style="display:flex;align-items:center;gap:12px;border:1px solid #E4E7ED;border-radius:6px;padding:14px 16px;margin-bottom:10px;background:#FAFBFD;">
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px 18px;">
+          <div class="form-field" style="margin:0;">
+            <label><span class="req">*</span>收货单位</label>
+            <input class="input" value="${a.unit || ''}" placeholder="请输入收货单位" oninput="updateCustDraftAddr(${idx}, 'unit', this.value)" />
+          </div>
+          <div class="form-field" style="margin:0;">
+            <label><span class="req">*</span>收货人</label>
+            <input class="input" value="${a.receiver || ''}" placeholder="请输入收货人" oninput="updateCustDraftAddr(${idx}, 'receiver', this.value)" />
+          </div>
+          <div class="form-field" style="margin:0;">
+            <label><span class="req">*</span>收货电话</label>
+            <input class="input" value="${a.phone || ''}" placeholder="请输入收货电话" oninput="updateCustDraftAddr(${idx}, 'phone', this.value)" />
+          </div>
+          <div class="form-field" style="margin:0;">
+            <label><span class="req">*</span>所在地区</label>
+            <div style="display:flex;gap:6px;">
+              <select class="select" style="flex:1;min-width:0;padding:0 6px;" onchange="updateCustDraftAddr(${idx}, 'prov', this.value)">${buildAreaOptions(provList, a.prov || '', '选择省')}</select>
+              <select class="select" style="flex:1;min-width:0;padding:0 6px;" onchange="updateCustDraftAddr(${idx}, 'city', this.value)">${buildAreaOptions(cities, a.city || '', '选择市')}</select>
+              <select class="select" style="flex:1;min-width:0;padding:0 6px;" onchange="updateCustDraftAddr(${idx}, 'dist', this.value)">${buildAreaOptions(dists, a.dist || '', '选择区')}</select>
+            </div>
+          </div>
+          <div class="form-field" style="grid-column:span 2;margin:0;">
+            <label><span class="req">*</span>详细地址</label>
+            <textarea class="input" style="width:100%;min-height:60px;resize:vertical;" placeholder="请输入详细地址" oninput="updateCustDraftAddr(${idx}, 'detail', this.value)">${a.detail || ''}</textarea>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:center;flex-shrink:0;">
+          <button type="button" onclick="addCustDraftAddr(${idx})" title="新增收货地址" style="width:24px;height:24px;border-radius:50%;border:1.5px solid #206DF7;background:#fff;color:#206DF7;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">+</button>
+          ${draftCustomerAddrs.length > 1 ? `<button type="button" onclick="removeCustDraftAddr(${idx})" title="删除该收货地址" style="width:24px;height:24px;border-radius:50%;border:1.5px solid #F56C6C;background:#fff;color:#F56C6C;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">−</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateCustDraftAddr(idx, field, val) {
+  const a = draftCustomerAddrs[idx];
+  if (!a) return;
+  if (field === 'prov') {
+    a.prov = val;
+    const cities = val && CHINA_AREA_TREE[val] ? Object.keys(CHINA_AREA_TREE[val]) : [];
+    a.city = cities[0] || '';
+    a.dist = a.city ? ((CHINA_AREA_TREE[val]?.[a.city] || [])[0] || '') : '';
+    renderCustomerAddrDrafts();
+  } else if (field === 'city') {
+    a.city = val;
+    const dists = (a.prov && val && CHINA_AREA_TREE[a.prov]?.[val]) ? CHINA_AREA_TREE[a.prov][val] : [];
+    a.dist = dists[0] || '';
+    renderCustomerAddrDrafts();
+  } else {
+    a[field] = val;
+  }
+}
+
+function addCustDraftAddr(afterIdx) {
+  draftCustomerAddrs.splice(afterIdx + 1, 0, {
+    id: 'addr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+    unit: '', receiver: '', phone: '', prov: '', city: '', dist: '', detail: ''
+  });
+  renderCustomerAddrDrafts();
+}
+
+function removeCustDraftAddr(idx) {
+  if (draftCustomerAddrs.length <= 1) return;
+  draftCustomerAddrs.splice(idx, 1);
+  renderCustomerAddrDrafts();
+}
+
 function openMasterAddModal(preParentDeptId, editId) {
   const tab = state.activeMasterTab;
   document.getElementById('modalBox').classList.remove('modal-lg');
   if (tab === 'customers') {
     const rec = editId ? state.customers.find(c => c.id === editId) : null;
+    document.getElementById('modalBox').classList.add('modal-lg');
     document.getElementById('modalTitle').textContent = rec ? '编辑客户' : '新增客户';
+    draftCustomerAddrs = rec
+      ? JSON.parse(JSON.stringify(getCustomerAddresses(rec)))
+      : [{ id: 'addr_' + Date.now(), unit: '', receiver: '', phone: '', prov: '', city: '', dist: '', detail: '' }];
     document.getElementById('modalBody').innerHTML = `
-      <div class="form-grid" style="grid-template-columns:1fr 1fr;">
-        <div class="form-field" style="grid-column:span 2;"><label><span class="req">*</span>客户名称</label><input class="input" id="mcName" value="${rec ? rec.name : ''}" placeholder="请输入客户名称" /></div>
-        <div class="form-field"><label>收货人</label><input class="input" id="mcRecv" value="${rec ? rec.receiver : ''}" /></div>
-        <div class="form-field"><label>联系电话</label><input class="input" id="mcPhone" value="${rec ? rec.phone : ''}" /></div>
-        <div class="form-field"><label><span class="req">*</span>到货区域</label><input class="input" id="mcRegion" value="${rec ? rec.region : ''}" placeholder="如：江苏南京" /></div>
-        <div class="form-field"><label>详细地址</label><input class="input" id="mcAddr" value="${rec ? rec.addr : ''}" /></div>
-        <div class="form-field" style="grid-column:span 2;">
+      <div class="form-grid" style="grid-template-columns:2fr 1fr;margin-bottom:16px;">
+        <div class="form-field"><label><span class="req">*</span>客户名称</label><input class="input" id="mcName" value="${rec ? rec.name : ''}" placeholder="请输入客户名称" /></div>
+        <div class="form-field">
           <label>状态</label>
-          <label class="flex-row" style="cursor:pointer;margin-top:2px;">
+          <label class="flex-row" style="cursor:pointer;margin-top:6px;">
             <label class="switch"><input type="checkbox" id="mcEnabled" ${!rec || rec.enabled !== false ? 'checked' : ''} /><span class="slider"></span></label>
             <span style="font-size:12.5px;">启用</span>
           </label>
         </div>
-      </div>`;
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;font-weight:600;color:#1D2129;font-size:14px;margin-bottom:10px;">
+        <span style="display:inline-block;width:3px;height:14px;background:#206DF7;border-radius:2px;"></span>
+        <span>收货地址</span>
+      </div>
+      <div id="mcAddrListHost" style="max-height:420px;overflow-y:auto;padding-right:2px;"></div>
+    `;
+    renderCustomerAddrDrafts();
   } else if (tab === 'products') {
     const rec = editId ? state.products.find(p => p.id === editId) : null;
     const initType = rec ? rec.type : 'SPICE';
@@ -8987,21 +9090,37 @@ function saveMasterRecord(editId) {
   if (tab === 'customers') {
     const name = document.getElementById('mcName').value.trim();
     if (!name) return showToast('请填写客户名称', 'error');
+    const cleanAddrs = draftCustomerAddrs.map(a => ({
+      id: a.id || ('addr_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
+      unit: (a.unit || '').trim(),
+      receiver: (a.receiver || '').trim(),
+      phone: (a.phone || '').trim(),
+      prov: a.prov || '',
+      city: a.city || '',
+      dist: a.dist || '',
+      detail: (a.detail || '').trim()
+    }));
+    const invalidIdx = cleanAddrs.findIndex(a => !a.unit || !a.receiver || !a.phone || !a.prov || !a.city || !a.detail);
+    if (invalidIdx >= 0) {
+      return showToast(`请完善第 ${invalidIdx + 1} 条收货地址的必填信息（收货单位、收货人、收货电话、所在地区、详细地址）`, 'error');
+    }
+    const first = cleanAddrs[0];
     const payload = {
       name,
-      receiver: document.getElementById('mcRecv').value.trim() || '-',
-      phone: document.getElementById('mcPhone').value.trim() || '-',
-      region: document.getElementById('mcRegion').value.trim() || '-',
-      addr: document.getElementById('mcAddr').value.trim() || '-',
+      receiver: first.receiver,
+      phone: first.phone,
+      region: `${first.prov.replace(/[省市]$/, '')}${first.city.replace(/[市州]$/, '')}`,
+      addr: [first.prov, first.city, first.dist, first.detail].filter(Boolean).join(''),
+      addresses: cleanAddrs,
       enabled: document.getElementById('mcEnabled').checked
     };
     if (editId) {
       const rec = state.customers.find(c => c.id === editId);
       if (rec) Object.assign(rec, payload);
-      addOperateLog('客户管理', '修改', payload.name, `编辑客户档案（区域：${payload.region}，状态：${payload.enabled ? '启用' : '停用'}）`);
+      addOperateLog('客户管理', '修改', payload.name, `编辑客户档案（共 ${cleanAddrs.length} 个收货地址，状态：${payload.enabled ? '启用' : '停用'}）`);
     } else {
       state.customers.unshift({ id: Date.now(), ...payload });
-      addOperateLog('客户管理', '新增', payload.name, `新增客户档案（区域：${payload.region}）`);
+      addOperateLog('客户管理', '新增', payload.name, `新增客户档案（共 ${cleanAddrs.length} 个收货地址）`);
     }
   } else if (tab === 'products') {
     const inventoryCode = document.getElementById('mpInvCode').value.trim();
