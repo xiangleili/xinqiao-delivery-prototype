@@ -507,8 +507,8 @@
         <span class="doc-sys">新桥交付管理系统</span>
       </div>
       <p class="doc-case">
-        以湖北中烟订购<strong>天然薄荷脑晶体 100 kg</strong>（原单号 <strong>2026112814420536</strong>）为例：仓管查到有 40 kg 现货先发货（<strong>-2</strong>），剩下的 60 kg 走采购（<strong>-1</strong>）。
-        如果这 60 kg 供应商先到 30 kg、另 30 kg 下周才到，系统里要不要允许对 <strong>-1</strong> 继续拆出第 3 单（<strong>-3</strong>）？请在下方切换查看两种界面效果。
+        以湖北中烟订单 <strong>2026112814420536</strong> 为例，该订单下每个产品作为独立一行并带有一个单独的明细编号（如「天然薄荷脑晶体 100 kg」对应 <strong>MX001</strong>）。
+        仓管查到有 40 kg 现货先发货，剩下的 60 kg 走采购；如果采购的 60 kg 供应商先到 30 kg、另 30 kg 下周才到，系统里要不要允许继续拆出第 3 单？请在下方切换查看两种界面效果。
       </p>
     </section>
 
@@ -531,6 +531,7 @@
             <thead>
               <tr>
                 <th>订单编号</th>
+                <th>明细编号</th>
                 <th>客户名称</th>
                 <th>产品编码</th>
                 <th>产品名称</th>
@@ -572,13 +573,13 @@
             </tr>
             <tr>
               <td>列表怎么展示</td>
-              <td>拆出的订单与原有订单<b>平行展示</b>（各自独立一行），不折叠挂载在原订单下；单号前几位一致，末尾按 <b>-1、-2、-3</b> 顺延。</td>
-              <td>台账主表保留原单号 <b>2026112814420536</b> 汇总行，点击展开后在下方<b>折叠子表</b>中查看 <b>-1</b> 和 <b>-2</b> 两批。</td>
+              <td>拆出的订单与原有订单<b>平行展示</b>（各自独立一行）；保留原订单号 <b>2026112814420536</b> 不变，同时带上该产品原有的单独明细编号并顺延序号（<b>MX001-1、MX001-2、MX001-3</b>）。</td>
+              <td>台账主表保留原订单号与产品明细编号 <b>MX001</b> 汇总行，点击展开后在下方<b>折叠子表</b>中查看 <b>MX001-1</b> 和 <b>MX001-2</b> 两批。</td>
             </tr>
             <tr>
               <td>页面怎么操作</td>
-              <td>未完结的订单保留「拆单」按钮，点行上「拆单」可直接拆出下一条平行订单。</td>
-              <td>折叠拆成 -1、-2 两批后，子表内不再显示「拆单」按钮；若 60 kg 分批到货，在发货环节分批登记发货。</td>
+              <td>未完结的行保留「拆单」按钮，点行上「拆单」可直接拆出下一条平行订单（带原订单号 + 明细编号顺延）。</td>
+              <td>折叠拆成两批后，子表内不再显示「拆单」按钮；若 60 kg 分批到货，在发货环节分批登记发货。</td>
             </tr>
             <tr>
               <td>重量怎么算</td>
@@ -596,11 +597,11 @@
         <span class="confirm-label">确认采用：</span>
         <label class="radio-opt">
           <input type="radio" name="finalRule" value="multi" checked onchange="onConfirmChange('multi')" />
-          <span>支持多次拆单（平行展示，-1、-2、-3 顺延）</span>
+          <span>支持多次拆单（平行展示，保留原订单号 + 明细编号 -1、-2、-3 顺延）</span>
         </label>
         <label class="radio-opt">
           <input type="radio" name="finalRule" value="once" onchange="onConfirmChange('once')" />
-          <span>只拆一次（折叠展示，最多 -1、-2 两批）</span>
+          <span>只拆一次（折叠展示，最多 2 批）</span>
         </label>
       </div>
       <input type="text" class="confirm-remark" placeholder="补充说明" />
@@ -616,9 +617,9 @@
       </div>
       <div class="modal-body">
         <div class="info-grid">
-          <div class="info-item"><span>当前订单：</span><b id="spSourceNo"></b></div>
-          <div class="info-item"><span>新单号：</span><b id="spNextNo"></b></div>
-          <div class="info-item"><span>产品名称：</span><b>天然薄荷脑晶体</b></div>
+          <div class="info-item"><span>订单编号：</span><b id="spOrderNo"></b></div>
+          <div class="info-item"><span>当前明细编号：</span><b id="spSourceNo"></b></div>
+          <div class="info-item"><span>新明细编号：</span><b id="spNextNo"></b></div>
           <div class="info-item"><span>可拆重量：</span><b id="spAvailQty"></b></div>
         </div>
         <div class="form-row">
@@ -656,12 +657,15 @@
   </div>
 
   <script>
-    const BASE_NO = '2026112814420536';
+    const BASE_ORDER_NO = '2026112814420536';
+    const BASE_ITEM_NO = 'MX001';
 
     function createInitialOrders() {
       return [
         {
-          no: BASE_NO + '-1',
+          orderNo: BASE_ORDER_NO,
+          itemNo: BASE_ITEM_NO + '-1',
+          baseItemNo: BASE_ITEM_NO,
           customer: '湖北中烟工业有限责任公司',
           code: 'YX00045',
           product: '天然薄荷脑晶体',
@@ -672,12 +676,14 @@
           shipped: 0,
           isNew: false,
           logs: [
-            { time: '2026-11-28 14:42', text: '新建订单 100 kg' },
-            { time: '2026-11-28 15:10', text: '仓管核库拆分出 40 kg（-2），本单余 60 kg 转入采购' }
+            { time: '2026-11-28 14:42', text: '新建订单，明细编号 ' + BASE_ITEM_NO + '（100 kg）' },
+            { time: '2026-11-28 15:10', text: '拆出 40 kg 生成 ' + BASE_ITEM_NO + '-2，本单余 60 kg 转入采购' }
           ]
         },
         {
-          no: BASE_NO + '-2',
+          orderNo: BASE_ORDER_NO,
+          itemNo: BASE_ITEM_NO + '-2',
+          baseItemNo: BASE_ITEM_NO,
           customer: '湖北中烟工业有限责任公司',
           code: 'YX00045',
           product: '天然薄荷脑晶体',
@@ -688,7 +694,7 @@
           shipped: 20,
           isNew: false,
           logs: [
-            { time: '2026-11-28 15:10', text: '从原单拆出 40 kg 现货，进入发货环节' },
+            { time: '2026-11-28 15:10', text: '从 ' + BASE_ITEM_NO + ' 拆出 40 kg 现货，进入发货环节' },
             { time: '2026-11-29 10:25', text: '已登记发货 20 kg，余 20 kg 待发' }
           ]
         }
@@ -705,11 +711,13 @@
       render();
     }
 
-    function getNextSuffix() {
-      const nums = orders.map(function (o) {
-        const parts = o.no.split('-');
-        return Number(parts[parts.length - 1]) || 0;
-      });
+    function getNextSuffix(baseItemNo) {
+      const nums = orders
+        .filter(function (o) { return o.baseItemNo === baseItemNo; })
+        .map(function (o) {
+          const parts = o.itemNo.split('-');
+          return Number(parts[parts.length - 1]) || 0;
+        });
       return Math.max.apply(null, nums) + 1;
     }
 
@@ -731,14 +739,15 @@
       const tbody = document.getElementById('orderTbody');
 
       if (currentMode === 'multi') {
-        hintEl.textContent = '各拆单与原订单平行展示，点「拆单」可继续拆出 -' + getNextSuffix();
+        hintEl.textContent = '各拆单保留原订单号并带原产品明细编号顺延，点「拆单」可继续拆出 ' + BASE_ITEM_NO + '-' + getNextSuffix(BASE_ITEM_NO);
         resetBtn.style.display = orders.length > 2 ? 'inline-block' : 'none';
         tbody.innerHTML = orders.map(function (o, idx) {
           const remain = o.qty - o.shipped;
           const canSplit = remain > 1;
           return (
             '<tr class="' + (o.isNew ? 'row-new' : '') + '">' +
-              '<td class="mono">' + o.no + '</td>' +
+              '<td class="mono">' + o.orderNo + '</td>' +
+              '<td class="mono">' + o.itemNo + '</td>' +
               '<td>' + o.customer + '</td>' +
               '<td class="mono">' + o.code + '</td>' +
               '<td>' + o.product + '</td>' +
@@ -754,11 +763,11 @@
             '</tr>'
           );
         }).join('');
-        const suffixes = orders.map(function (o) { return '-' + o.no.split('-').pop(); }).join('、');
+        const itemNos = orders.map(function (o) { return o.itemNo; }).join('、');
         document.getElementById('summaryLeft').innerHTML =
-          '当前共 <b>' + orders.length + '</b> 个平行订单（' + suffixes + '）';
+          '当前共 <b>' + orders.length + '</b> 个平行订单（' + itemNos + '）';
       } else {
-        hintEl.textContent = '主表按原单号折叠汇总，展开查看 -1、-2 两批，不再显示「拆单」';
+        hintEl.textContent = '主表按原订单号与明细编号折叠汇总，展开查看两批，不再显示「拆单」';
         resetBtn.style.display = 'none';
         const first = orders[0];
         const stageText = orders.map(function (o) { return o.stage; }).join(' / ');
@@ -766,7 +775,8 @@
           const remain = o.qty - o.shipped;
           return (
             '<tr>' +
-              '<td class="mono">' + o.no + '</td>' +
+              '<td class="mono">' + o.orderNo + '</td>' +
+              '<td class="mono">' + o.itemNo + '</td>' +
               '<td>' + o.reqDate + '</td>' +
               '<td class="num">' + o.qty + '</td>' +
               '<td>' + o.stage + '</td>' +
@@ -778,7 +788,8 @@
 
         tbody.innerHTML =
           '<tr>' +
-            '<td class="mono"><button class="exp-btn" onclick="toggleFold()" title="' + (foldExpanded ? '收起' : '展开') + '">' + (foldExpanded ? '▾' : '▸') + '</button>' + BASE_NO + '</td>' +
+            '<td class="mono"><button class="exp-btn" onclick="toggleFold()" title="' + (foldExpanded ? '收起' : '展开') + '">' + (foldExpanded ? '▾' : '▸') + '</button>' + BASE_ORDER_NO + '</td>' +
+            '<td class="mono">' + BASE_ITEM_NO + '</td>' +
             '<td>' + first.customer + '</td>' +
             '<td class="mono">' + first.code + '</td>' +
             '<td>' + first.product + '</td>' +
@@ -790,12 +801,12 @@
             '<td class="ops"><button class="link-btn" onclick="toggleFold()">' + (foldExpanded ? '收起批次' : '展开批次') + '</button></td>' +
           '</tr>' +
           (foldExpanded
-            ? '<tr class="fold-sub-row"><td colspan="10"><div class="fold-sub-box"><table><thead><tr>' +
-                '<th>子订单编号</th><th>要求到货日期</th><th class="num">批次重量 (kg)</th><th>当前环节</th><th>已发 / 未发 (kg)</th><th class="ops">操作</th>' +
+            ? '<tr class="fold-sub-row"><td colspan="11"><div class="fold-sub-box"><table><thead><tr>' +
+                '<th>订单编号</th><th>明细编号</th><th>要求到货日期</th><th class="num">批次重量 (kg)</th><th>当前环节</th><th>已发 / 未发 (kg)</th><th class="ops">操作</th>' +
               '</tr></thead><tbody>' + subRowsHtml + '</tbody></table></div></td></tr>'
             : '');
         document.getElementById('summaryLeft').innerHTML =
-          '主单 <b>' + BASE_NO + '</b> 下折叠 <b>2</b> 批（-1、-2），已达拆单上限';
+          '原订单 <b>' + BASE_ORDER_NO + '</b>（<b>' + BASE_ITEM_NO + '</b>）下折叠 <b>2</b> 批，已达拆单上限';
       }
 
       document.getElementById('summaryRight').innerHTML =
@@ -823,11 +834,12 @@
       activeSplitIndex = idx;
       const source = orders[idx];
       const avail = source.qty - source.shipped;
-      const nextNo = BASE_NO + '-' + getNextSuffix();
+      const nextItemNo = source.baseItemNo + '-' + getNextSuffix(source.baseItemNo);
       const defaultSplit = Math.floor(avail / 2);
 
-      document.getElementById('spSourceNo').textContent = source.no;
-      document.getElementById('spNextNo').textContent = nextNo;
+      document.getElementById('spOrderNo').textContent = source.orderNo;
+      document.getElementById('spSourceNo').textContent = source.itemNo;
+      document.getElementById('spNextNo').textContent = nextItemNo;
       document.getElementById('spAvailQty').textContent = avail + ' kg';
       document.getElementById('spQtyInput').value = defaultSplit > 0 ? defaultSplit : 1;
       document.getElementById('spDateInput').value = '2026-12-04';
@@ -852,18 +864,20 @@
         return;
       }
 
-      const nextNo = BASE_NO + '-' + getNextSuffix();
+      const nextItemNo = source.baseItemNo + '-' + getNextSuffix(source.baseItemNo);
       orders.forEach(function (o) { o.isNew = false; });
 
       source.qty -= val;
       source.logs.push({
         time: '2026-11-30 09:20',
-        text: '拆出 ' + val + ' kg 生成新单 ' + nextNo + '，本单重量调整为 ' + source.qty + ' kg'
+        text: '拆出 ' + val + ' kg 生成 ' + nextItemNo + '，本单重量调整为 ' + source.qty + ' kg'
       });
 
       const newStage = source.stage === '采购' ? '原料入库检测' : source.stage;
       orders.push({
-        no: nextNo,
+        orderNo: source.orderNo,
+        itemNo: nextItemNo,
+        baseItemNo: source.baseItemNo,
         customer: source.customer,
         code: source.code,
         product: source.product,
@@ -874,7 +888,7 @@
         shipped: 0,
         isNew: true,
         logs: [
-          { time: '2026-11-30 09:20', text: '从 ' + source.no + ' 拆出 ' + val + ' kg，进入' + newStage + '环节' }
+          { time: '2026-11-30 09:20', text: '从 ' + source.itemNo + ' 拆出 ' + val + ' kg，进入' + newStage + '环节' }
         ]
       });
 
@@ -886,9 +900,9 @@
       const o = orders[idx];
       const remain = o.qty - o.shipped;
       document.getElementById('pgInfo').innerHTML =
-        '<div class="info-item"><span>订单编号：</span><b>' + o.no + '</b></div>' +
+        '<div class="info-item"><span>订单编号：</span><b>' + o.orderNo + '</b></div>' +
+        '<div class="info-item"><span>明细编号：</span><b>' + o.itemNo + '</b></div>' +
         '<div class="info-item"><span>当前环节：</span><b>' + o.stage + '</b></div>' +
-        '<div class="info-item"><span>订单重量：</span><b>' + o.qty + ' kg</b></div>' +
         '<div class="info-item"><span>已发 / 未发：</span><b>' + o.shipped + ' / ' + remain + ' kg</b></div>';
 
       document.getElementById('pgTimeline').innerHTML = o.logs.map(function (log) {
