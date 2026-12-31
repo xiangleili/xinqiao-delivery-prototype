@@ -5528,7 +5528,6 @@ function renderOrdersTable() {
         <th style="width:146px;">要求到货日</th>
         <th style="width:96px;">当前环节</th>
         <th style="width:80px;">停留天数</th>
-        <th style="width:84px;">责任人</th>
         <th style="width:130px;">订单完成情况</th>
         <th>当前环节备注</th>
         <th class="col-action" style="width:186px;">操作</th>
@@ -5536,7 +5535,7 @@ function renderOrdersTable() {
     `;
 
     if (!displayEntries.length) {
-      tbody.innerHTML = `<tr><td colspan="15" style="text-align:center;padding:32px;" class="muted">暂无数据</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:32px;" class="muted">暂无数据</td></tr>`;
       document.getElementById('ordersPagination').innerHTML = renderPaginationHtml(0);
       bindTableColumnResize();
       return;
@@ -5558,11 +5557,10 @@ function renderOrdersTable() {
           : famRows.slice().sort((a, b) => a.st.weight - b.st.weight)[0].st;
         const stageSummary = Array.from(new Set(famRows.map(r => getStageName(r.it.currentStage).replace('环节', '')))).join(' / ');
         const maxStay = activeRows.length ? Math.max(...activeRows.map(r => Math.max(0, daysBetween(r.it.stageEnteredDate, TODAY)))) : null;
-        const ownersSummary = Array.from(new Set(activeRows.map(r => getStageOwnerName(r.it.currentStage)).filter(Boolean))).join('、') || '-';
 
         const subTableHtml = isTreeOpen ? `
           <tr class="split-exp-row">
-            <td colspan="15">
+            <td colspan="14">
               <div class="split-sub-box">
                 <table class="split-sub-table">
                   <thead>
@@ -5573,7 +5571,6 @@ function renderOrdersTable() {
                       <th style="width:94px;text-align:right;">批次重量(kg)</th>
                       <th style="width:108px;">当前环节</th>
                       <th style="width:76px;">停留天数</th>
-                      <th style="width:80px;">责任人</th>
                       <th style="width:144px;">已发 / 未发 (kg)</th>
                       <th>备注 / 关闭说明</th>
                       <th style="width:200px;text-align:center;">操作</th>
@@ -5594,7 +5591,6 @@ function renderOrdersTable() {
                           <td style="text-align:right;" class="fw-500 text-main">${bit.orderQty}</td>
                           <td>${getStageName(bit.currentStage)}</td>
                           <td>${(bit.currentStage !== 'DONE' && !isItemClosed(bit)) ? `${bStay} 天` : '<span class="muted">-</span>'}</td>
-                          <td>${isItemClosed(bit) ? '<span class="muted">-</span>' : getStageOwnerName(bit.currentStage)}</td>
                           <td>
                             <span>已发 <b>${bShipped}</b> / 未发 <b class="${bRemain > 0 ? 'text-danger' : ''}">${bRemain}</b></span>${bClosed > 0 ? ` <span class="muted">(关${bClosed})</span>` : ''}
                           </td>
@@ -5648,7 +5644,6 @@ function renderOrdersTable() {
             </td>
             <td><span style="font-size:12px;">${stageSummary}</span></td>
             <td>${maxStay !== null ? `${maxStay} 天` : '<span class="muted">-</span>'}</td>
-            <td>${ownersSummary}</td>
             <td>
               <div class="prog-wrap">
                 <div class="prog-text"><span>${totalShipped}/${totalQty} kg${totalClosed > 0 ? ` <span class="muted">(关${totalClosed})</span>` : ''}</span><span>${famRate}%</span></div>
@@ -5698,7 +5693,6 @@ function renderOrdersTable() {
           </td>
           <td>${getStageName(it.currentStage)}</td>
           <td>${(it.currentStage !== 'DONE' && !isItemClosed(it)) ? `${stayDays} 天` : '<span class="muted">-</span>'}</td>
-          <td>${isItemClosed(it) ? '<span class="muted">-</span>' : getStageOwnerName(it.currentStage)}</td>
           <td>
             <div class="prog-wrap">
               <div class="prog-text"><span>${shipped}/${it.orderQty} kg${getItemClosedQty(it) > 0 ? ` <span class="muted">(关${getItemClosedQty(it)})</span>` : ''}</span><span>${rate}%</span></div>
@@ -7790,27 +7784,24 @@ function renderWorkbench(autoScroll = false) {
             <div class="ship-sub-card">
               <div class="ship-sub-head">
                 <b class="text-main">历史发货明细</b>
+                <span class="muted" style="font-size:12px;">已登记的发货记录不可修改</span>
               </div>
               <table class="ship-sub-table">
                 <thead>
                   <tr>
-                    <th style="width:68px;">批次</th>
-                    <th style="width:150px;">发货日期</th>
-                    <th style="width:128px;">发货数量 (kg)</th>
+                    <th style="width:76px;">批次</th>
+                    <th style="width:158px;">发货日期</th>
+                    <th style="width:136px;">发货数量 (kg)</th>
                     <th>备注</th>
-                    <th style="width:110px;text-align:center;">操作</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${it.shipments.map((s, bIdx) => `
                     <tr>
                       <td class="muted">第 ${bIdx + 1} 批</td>
-                      <td><input class="input" style="height:26px;" type="date" id="sb-date-${it.id}-${bIdx}" value="${s.ship_date}" ${!editable ? 'disabled' : ''} /></td>
-                      <td><input class="input" style="height:26px;width:96px;" type="number" min="0.01" step="any" id="sb-qty-${it.id}-${bIdx}" value="${s.ship_qty}" ${!editable ? 'disabled' : ''} /></td>
-                      <td><input class="input" style="height:26px;width:100%;" id="sb-rmk-${it.id}-${bIdx}" value="${s.remark || ''}" placeholder="请输入备注" ${!editable ? 'disabled' : ''} /></td>
-                      <td style="text-align:center;">
-                        ${editable ? `<div class="table-actions"><button class="btn-link" onclick="updateShipmentBatchInline(${it.id}, ${bIdx})">保存</button><button class="btn-link danger" onclick="deleteShipmentBatchInline(${it.id}, ${bIdx})">删除</button></div>` : `<span class="muted">-</span>`}
-                      </td>
+                      <td><input class="input" style="height:26px;" type="date" value="${s.ship_date}" disabled /></td>
+                      <td><input class="input" style="height:26px;width:96px;" type="number" value="${s.ship_qty}" disabled /></td>
+                      <td><input class="input" style="height:26px;width:100%;" value="${s.remark || ''}" placeholder="-" disabled /></td>
                     </tr>
                   `).join('')}
                 </tbody>
