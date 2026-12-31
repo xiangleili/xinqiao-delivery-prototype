@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拆单次数规则确认 - 新桥交付管理系统</title>
+  <style>
+    :root {
+      --primary: #206DF7;
+      --primary-hover: #195CD6;
+      --bg-page: #EEF3FB;
+      --bg-card: #FFFFFF;
+      --th-bg: #F0F1F3;
+      --text-main: #1D2129;
+      --text-regular: #303133;
+      --text-secondary: #606266;
+      --text-muted: #909399;
+      --border: #E4E7ED;
+      --border-input: #DCDFE6;
+      --danger: #F56C6C;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 20px 20px 56px;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    /* 顶部说明 */
+    .doc-head {
+      padding: 16px 20px;
+    }
+    .doc-title-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .doc-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .doc-sys {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .doc-case {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .doc-case strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* 标签页切换栏 */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tabs-nav {
+      display: flex;
+      gap: 24px;
+    }
+    .tab-item {
+      position: relative;
+      border: none;
+      background: none;
+      padding: 13px 2px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab-item:hover {
+      color: var(--primary);
+    }
+    .tab-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .tab-item.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--primary);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+    }
+    .rule-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* 按钮：严格收敛为实心主蓝 + 白底细框 + 文字链 */
+    .btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-input);
+      background: #FFFFFF;
+      color: var(--text-regular);
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #FFFFFF;
+    }
+    .link-btn {
+      border: none;
+      background: none;
+      color: var(--primary);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .link-btn:hover {
+      text-decoration: underline;
+    }
+
+    /* 表格区域 */
+    .table-wrap {
+      padding: 16px 20px;
+    }
+    .table-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #EBEEF5;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--th-bg);
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover td {
+      background: #F5F7FA;
+    }
+    tbody tr.row-new td {
+      background: #F0F6FF;
+    }
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .mono {
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .ops {
+      text-align: center;
+      white-space: nowrap;
+    }
+    .ops-inner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .unshipped {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    /* 只拆一次：折叠展示样式 */
+    .exp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-right: 4px;
+      border: none;
+      background: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      vertical-align: middle;
+      font-size: 11px;
+    }
+    .exp-btn:hover {
+      color: var(--primary);
+    }
+    tbody tr.fold-sub-row > td {
+      background: #FAFBFD;
+      padding: 10px 14px 12px 34px;
+    }
+    tbody tr.fold-sub-row:hover > td {
+      background: #FAFBFD;
+    }
+    .fold-sub-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .fold-sub-box th {
+      background: #F5F7FA;
+      font-size: 12.5px;
+      padding: 8px 12px;
+    }
+    .fold-sub-box td {
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    .table-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #FAFAFA;
+      border-top: 1px solid #EBEEF5;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .table-summary b {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* 对比表 */
+    .section-head {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .compare-wrap {
+      padding: 16px 20px;
+    }
+    .compare-table {
+      border: 1px solid var(--border);
+    }
+    .compare-table th,
+    .compare-table td {
+      border: 1px solid var(--border);
+      white-space: normal;
+      vertical-align: top;
+      line-height: 1.6;
+    }
+    .compare-table td:first-child {
+      width: 130px;
+      background: #FAFAFA;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    /* 底部确认条 */
+    .confirm-bar {
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .confirm-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .confirm-label {
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .radio-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-regular);
+      cursor: pointer;
+    }
+    .radio-opt input {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .confirm-remark {
+      height: 30px;
+      width: 260px;
+      padding: 0 10px;
+      border: 1px solid var(--border-input);
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text-regular);
+      outline: none;
+    }
+    .confirm-remark:focus {
+      border-color: var(--primary);
+    }
+
+    /* 轻量弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-mask.open {
+      display: flex;
+    }
+    .modal {
+      width: 460px;
+      max-width: 100%;
+      background: #FFFFFF;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .modal-close {
+      border: none;
+      background: none;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .modal-close:hover {
+      color: var(--text-main);
+    }
+    .modal-body {
+      padding: 18px 20px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      padding: 10px 12px;
+      background: #F5F7FA;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .info-item span {
+      color: var(--text-muted);
+    }
+    .info-item b {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .form-row {
+      margin-bottom: 14px;
+    }
+    .form-row:last-child {
+      margin-bottom: 0;
+    }
+    .form-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--text-regular);
+      font-weight: 500;
+    }
+    .form-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border-input);
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--text-regular);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+    .form-error {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--danger);
+      min-height: 16px;
+    }
+    .modal-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* 进度时间线 */
+    .timeline {
+      list-style: none;
+      padding-left: 14px;
+      border-left: 1px solid #DCDFE6;
+      margin-left: 6px;
+    }
+    .timeline li {
+      position: relative;
+      padding-bottom: 12px;
+      padding-left: 12px;
+    }
+    .timeline li:last-child {
+      padding-bottom: 0;
+    }
+    .timeline li::before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+    .tl-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tl-text {
+      color: var(--text-regular);
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <!-- 顶部业务问题说明 -->
+    <section class="panel doc-head">
+      <div class="doc-title-row">
+        <h1 class="doc-title">拆单次数规则确认</h1>
+        <span class="doc-sys">新桥交付管理系统</span>
+      </div>
+      <p class="doc-case">
+        以湖北中烟订购<strong>天然薄荷脑晶体 100 kg</strong>（原单号 <strong>2026112814420536</strong>）为例：仓管查到有 40 kg 现货先发货（<strong>-2</strong>），剩下的 60 kg 走采购（<strong>-1</strong>）。
+        如果这 60 kg 供应商先到 30 kg、另 30 kg 下周才到，系统里要不要允许对 <strong>-1</strong> 继续拆出第 3 单（<strong>-3</strong>）？请在下方切换查看两种界面效果。
+      </p>
+    </section>
+
+    <!-- 订单列表交互示例 -->
+    <section class="panel">
+      <div class="tabs-bar">
+        <div class="tabs-nav">
+          <button class="tab-item active" id="tabMulti" onclick="switchMode('multi')">支持多次拆单（平行展示）</button>
+          <button class="tab-item" id="tabOnce" onclick="switchMode('once')">只拆一次（折叠展示）</button>
+        </div>
+        <div class="toolbar-right">
+          <span class="rule-hint" id="ruleHint"></span>
+          <button class="btn" id="btnReset" onclick="resetOrders()" style="display:none;">重置示例</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>订单编号</th>
+                <th>客户名称</th>
+                <th>产品编码</th>
+                <th>产品名称</th>
+                <th>品类</th>
+                <th>要求到货日期</th>
+                <th class="num">订单重量 (kg)</th>
+                <th>当前环节</th>
+                <th>已发 / 未发 (kg)</th>
+                <th class="ops">操作</th>
+              </tr>
+            </thead>
+            <tbody id="orderTbody"></tbody>
+          </table>
+          <div class="table-summary">
+            <span id="summaryLeft"></span>
+            <span id="summaryRight"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 两种规则区别 -->
+    <section class="panel">
+      <div class="section-head">两种规则的区别</div>
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>区别项</th>
+              <th>支持多次拆单（平行展示）</th>
+              <th>只拆一次（折叠展示）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>什么时候用</td>
+              <td>除“先发现货、剩下的去补货”外，采购分批到货、生产分批完工或客户分 3 个以上日期要货时，都能继续拆成独立订单各自跟进。</td>
+              <td>平时只有“先发一批现货、剩下的统一等补货”这一种拆法，不再对剩下的那单继续拆。</td>
+            </tr>
+            <tr>
+              <td>列表怎么展示</td>
+              <td>拆出的订单与原有订单<b>平行展示</b>（各自独立一行），不折叠挂载在原订单下；单号前几位一致，末尾按 <b>-1、-2、-3</b> 顺延。</td>
+              <td>台账主表保留原单号 <b>2026112814420536</b> 汇总行，点击展开后在下方<b>折叠子表</b>中查看 <b>-1</b> 和 <b>-2</b> 两批。</td>
+            </tr>
+            <tr>
+              <td>页面怎么操作</td>
+              <td>未完结的订单保留「拆单」按钮，点行上「拆单」可直接拆出下一条平行订单。</td>
+              <td>折叠拆成 -1、-2 两批后，子表内不再显示「拆单」按钮；若 60 kg 分批到货，在发货环节分批登记发货。</td>
+            </tr>
+            <tr>
+              <td>重量怎么算</td>
+              <td>各平行订单重量相加等于原订货量 100 kg，交付总览里仍按 1 个原产品统计。</td>
+              <td>折叠主行直接汇总显示 100 kg（两批之和），交付总览里仍按 1 个原产品统计。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 确认结论 -->
+    <section class="panel confirm-bar">
+      <div class="confirm-left">
+        <span class="confirm-label">确认采用：</span>
+        <label class="radio-opt">
+          <input type="radio" name="finalRule" value="multi" checked onchange="onConfirmChange('multi')" />
+          <span>支持多次拆单（平行展示，-1、-2、-3 顺延）</span>
+        </label>
+        <label class="radio-opt">
+          <input type="radio" name="finalRule" value="once" onchange="onConfirmChange('once')" />
+          <span>只拆一次（折叠展示，最多 -1、-2 两批）</span>
+        </label>
+      </div>
+      <input type="text" class="confirm-remark" placeholder="补充说明" />
+    </section>
+  </div>
+
+  <!-- 拆单弹窗 -->
+  <div class="modal-mask" id="splitModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">拆单</div>
+        <button class="modal-close" onclick="closeModal('splitModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-grid">
+          <div class="info-item"><span>当前订单：</span><b id="spSourceNo"></b></div>
+          <div class="info-item"><span>新单号：</span><b id="spNextNo"></b></div>
+          <div class="info-item"><span>产品名称：</span><b>天然薄荷脑晶体</b></div>
+          <div class="info-item"><span>可拆重量：</span><b id="spAvailQty"></b></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="spQtyInput">拆出重量 (kg)</label>
+          <input type="number" id="spQtyInput" class="form-input" min="1" step="1" placeholder="请输入拆出重量" />
+          <div class="form-error" id="spError"></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label" for="spDateInput">新单要求到货日期</label>
+          <input type="date" id="spDateInput" class="form-input" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('splitModal')">取消</button>
+        <button class="btn btn-primary" onclick="confirmSplit()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 履约进度弹窗 -->
+  <div class="modal-mask" id="progressModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">履约进度</div>
+        <button class="modal-close" onclick="closeModal('progressModal')" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-grid" id="pgInfo"></div>
+        <ul class="timeline" id="pgTimeline"></ul>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('progressModal')">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BASE_NO = '2026112814420536';
+
+    function createInitialOrders() {
+      return [
+        {
+          no: BASE_NO + '-1',
+          customer: '湖北中烟工业有限责任公司',
+          code: 'YX00045',
+          product: '天然薄荷脑晶体',
+          category: '香料',
+          reqDate: '2026-12-08',
+          qty: 60,
+          stage: '采购',
+          shipped: 0,
+          isNew: false,
+          logs: [
+            { time: '2026-11-28 14:42', text: '新建订单 100 kg' },
+            { time: '2026-11-28 15:10', text: '仓管核库拆分出 40 kg（-2），本单余 60 kg 转入采购' }
+          ]
+        },
+        {
+          no: BASE_NO + '-2',
+          customer: '湖北中烟工业有限责任公司',
+          code: 'YX00045',
+          product: '天然薄荷脑晶体',
+          category: '香料',
+          reqDate: '2026-12-02',
+          qty: 40,
+          stage: '发货',
+          shipped: 20,
+          isNew: false,
+          logs: [
+            { time: '2026-11-28 15:10', text: '从原单拆出 40 kg 现货，进入发货环节' },
+            { time: '2026-11-29 10:25', text: '已登记发货 20 kg，余 20 kg 待发' }
+          ]
+        }
+      ];
+    }
+
+    let currentMode = 'multi';
+    let orders = createInitialOrders();
+    let activeSplitIndex = -1;
+    let foldExpanded = true;
+
+    function toggleFold() {
+      foldExpanded = !foldExpanded;
+      render();
+    }
+
+    function getNextSuffix() {
+      const nums = orders.map(function (o) {
+        const parts = o.no.split('-');
+        return Number(parts[parts.length - 1]) || 0;
+      });
+      return Math.max.apply(null, nums) + 1;
+    }
+
+    function render() {
+      document.getElementById('tabMulti').classList.toggle('active', currentMode === 'multi');
+      document.getElementById('tabOnce').classList.toggle('active', currentMode === 'once');
+
+      const radios = document.querySelectorAll('input[name="finalRule"]');
+      radios.forEach(function (r) {
+        r.checked = r.value === currentMode;
+      });
+
+      const hintEl = document.getElementById('ruleHint');
+      const resetBtn = document.getElementById('btnReset');
+
+      const totalQty = orders.reduce(function (s, o) { return s + o.qty; }, 0);
+      const totalShipped = orders.reduce(function (s, o) { return s + o.shipped; }, 0);
+      const totalRemain = totalQty - totalShipped;
+      const tbody = document.getElementById('orderTbody');
+
+      if (currentMode === 'multi') {
+        hintEl.textContent = '各拆单与原订单平行展示，点「拆单」可继续拆出 -' + getNextSuffix();
+        resetBtn.style.display = orders.length > 2 ? 'inline-block' : 'none';
+        tbody.innerHTML = orders.map(function (o, idx) {
+          const remain = o.qty - o.shipped;
+          const canSplit = remain > 1;
+          return (
+            '<tr class="' + (o.isNew ? 'row-new' : '') + '">' +
+              '<td class="mono">' + o.no + '</td>' +
+              '<td>' + o.customer + '</td>' +
+              '<td class="mono">' + o.code + '</td>' +
+              '<td>' + o.product + '</td>' +
+              '<td>' + o.category + '</td>' +
+              '<td>' + o.reqDate + '</td>' +
+              '<td class="num">' + o.qty + '</td>' +
+              '<td>' + o.stage + '</td>' +
+              '<td>' + o.shipped + ' / <span class="' + (remain > 0 ? 'unshipped' : '') + '">' + remain + '</span></td>' +
+              '<td class="ops"><span class="ops-inner">' +
+                '<button class="link-btn" onclick="openProgress(' + idx + ')">进度</button>' +
+                (canSplit ? '<button class="link-btn" onclick="openSplit(' + idx + ')">拆单</button>' : '') +
+              '</span></td>' +
+            '</tr>'
+          );
+        }).join('');
+        const suffixes = orders.map(function (o) { return '-' + o.no.split('-').pop(); }).join('、');
+        document.getElementById('summaryLeft').innerHTML =
+          '当前共 <b>' + orders.length + '</b> 个平行订单（' + suffixes + '）';
+      } else {
+        hintEl.textContent = '主表按原单号折叠汇总，展开查看 -1、-2 两批，不再显示「拆单」';
+        resetBtn.style.display = 'none';
+        const first = orders[0];
+        const stageText = orders.map(function (o) { return o.stage; }).join(' / ');
+        const subRowsHtml = orders.map(function (o, idx) {
+          const remain = o.qty - o.shipped;
+          return (
+            '<tr>' +
+              '<td class="mono">' + o.no + '</td>' +
+              '<td>' + o.reqDate + '</td>' +
+              '<td class="num">' + o.qty + '</td>' +
+              '<td>' + o.stage + '</td>' +
+              '<td>' + o.shipped + ' / <span class="' + (remain > 0 ? 'unshipped' : '') + '">' + remain + '</span></td>' +
+              '<td class="ops"><button class="link-btn" onclick="openProgress(' + idx + ')">进度</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        tbody.innerHTML =
+          '<tr>' +
+            '<td class="mono"><button class="exp-btn" onclick="toggleFold()" title="' + (foldExpanded ? '收起' : '展开') + '">' + (foldExpanded ? '▾' : '▸') + '</button>' + BASE_NO + '</td>' +
+            '<td>' + first.customer + '</td>' +
+            '<td class="mono">' + first.code + '</td>' +
+            '<td>' + first.product + '</td>' +
+            '<td>' + first.category + '</td>' +
+            '<td>2026-12-02</td>' +
+            '<td class="num">' + totalQty + '</td>' +
+            '<td>' + stageText + '</td>' +
+            '<td>' + totalShipped + ' / <span class="' + (totalRemain > 0 ? 'unshipped' : '') + '">' + totalRemain + '</span></td>' +
+            '<td class="ops"><button class="link-btn" onclick="toggleFold()">' + (foldExpanded ? '收起批次' : '展开批次') + '</button></td>' +
+          '</tr>' +
+          (foldExpanded
+            ? '<tr class="fold-sub-row"><td colspan="10"><div class="fold-sub-box"><table><thead><tr>' +
+                '<th>子订单编号</th><th>要求到货日期</th><th class="num">批次重量 (kg)</th><th>当前环节</th><th>已发 / 未发 (kg)</th><th class="ops">操作</th>' +
+              '</tr></thead><tbody>' + subRowsHtml + '</tbody></table></div></td></tr>'
+            : '');
+        document.getElementById('summaryLeft').innerHTML =
+          '主单 <b>' + BASE_NO + '</b> 下折叠 <b>2</b> 批（-1、-2），已达拆单上限';
+      }
+
+      document.getElementById('summaryRight').innerHTML =
+        '合计重量 <b>' + totalQty + ' kg</b>，已发 <b>' + totalShipped + ' kg</b>，未发 <b>' + totalRemain + ' kg</b>';
+    }
+
+    function switchMode(mode) {
+      currentMode = mode;
+      if (mode === 'once' && orders.length > 2) {
+        orders = createInitialOrders();
+      }
+      render();
+    }
+
+    function onConfirmChange(mode) {
+      switchMode(mode);
+    }
+
+    function resetOrders() {
+      orders = createInitialOrders();
+      render();
+    }
+
+    function openSplit(idx) {
+      activeSplitIndex = idx;
+      const source = orders[idx];
+      const avail = source.qty - source.shipped;
+      const nextNo = BASE_NO + '-' + getNextSuffix();
+      const defaultSplit = Math.floor(avail / 2);
+
+      document.getElementById('spSourceNo').textContent = source.no;
+      document.getElementById('spNextNo').textContent = nextNo;
+      document.getElementById('spAvailQty').textContent = avail + ' kg';
+      document.getElementById('spQtyInput').value = defaultSplit > 0 ? defaultSplit : 1;
+      document.getElementById('spDateInput').value = '2026-12-04';
+      document.getElementById('spError').textContent = '';
+      document.getElementById('splitModal').classList.add('open');
+    }
+
+    function confirmSplit() {
+      if (activeSplitIndex < 0) return;
+      const source = orders[activeSplitIndex];
+      const avail = source.qty - source.shipped;
+      const val = Number(document.getElementById('spQtyInput').value);
+      const reqDate = document.getElementById('spDateInput').value || source.reqDate;
+      const errEl = document.getElementById('spError');
+
+      if (!Number.isInteger(val) || val <= 0) {
+        errEl.textContent = '请输入大于 0 的整数重量';
+        return;
+      }
+      if (val >= avail) {
+        errEl.textContent = '拆出重量需小于当前可拆重量（' + avail + ' kg）';
+        return;
+      }
+
+      const nextNo = BASE_NO + '-' + getNextSuffix();
+      orders.forEach(function (o) { o.isNew = false; });
+
+      source.qty -= val;
+      source.logs.push({
+        time: '2026-11-30 09:20',
+        text: '拆出 ' + val + ' kg 生成新单 ' + nextNo + '，本单重量调整为 ' + source.qty + ' kg'
+      });
+
+      const newStage = source.stage === '采购' ? '原料入库检测' : source.stage;
+      orders.push({
+        no: nextNo,
+        customer: source.customer,
+        code: source.code,
+        product: source.product,
+        category: source.category,
+        reqDate: reqDate,
+        qty: val,
+        stage: newStage,
+        shipped: 0,
+        isNew: true,
+        logs: [
+          { time: '2026-11-30 09:20', text: '从 ' + source.no + ' 拆出 ' + val + ' kg，进入' + newStage + '环节' }
+        ]
+      });
+
+      closeModal('splitModal');
+      render();
+    }
+
+    function openProgress(idx) {
+      const o = orders[idx];
+      const remain = o.qty - o.shipped;
+      document.getElementById('pgInfo').innerHTML =
+        '<div class="info-item"><span>订单编号：</span><b>' + o.no + '</b></div>' +
+        '<div class="info-item"><span>当前环节：</span><b>' + o.stage + '</b></div>' +
+        '<div class="info-item"><span>订单重量：</span><b>' + o.qty + ' kg</b></div>' +
+        '<div class="info-item"><span>已发 / 未发：</span><b>' + o.shipped + ' / ' + remain + ' kg</b></div>';
+
+      document.getElementById('pgTimeline').innerHTML = o.logs.map(function (log) {
+        return '<li><div class="tl-time">' + log.time + '</div><div class="tl-text">' + log.text + '</div></li>';
+      }).join('');
+
+      document.getElementById('progressModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('.modal-mask').forEach(function (mask) {
+      mask.addEventListener('click', function (e) {
+        if (e.target === mask) {
+          mask.classList.remove('open');
+        }
+      });
+    });
+
+    render();
+  </script>
+  <script src="./prototype-review.js"></script>
+</body>
+</html>

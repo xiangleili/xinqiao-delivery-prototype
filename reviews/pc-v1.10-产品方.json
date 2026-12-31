@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "projectName": "新桥交付管理系统 · PC V1.10 · 2026-12-25",
+    "fileName": "新桥年底保交付-PC端高保真原型-V1.10-20261225.html",
+    "round": "第 1 轮评审",
+    "reviewDate": "2026-12-28",
+    "reviewer": "产品方",
+    "owner": ""
+  },
+  "nextSeq": 8,
+  "items": [
+    {
+      "id": "rv_1798619700941_wq24",
+      "seq": 2,
+      "moduleName": "交付管理 / 订单台账",
+      "menuPath": [
+        "交付管理",
+        "订单台账"
+      ],
+      "route": {
+        "page": "orders",
+        "mode": "compact"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "1、拆单目前，只支持基于订单，拆一次变成两个子订单，需要给客户确认下，是否存在拆成多个子订单的情况，如果存在需要基于子订单进行二次拆单。",
+      "note": "",
+      "status": "pending",
+      "selector": "td > div.split-sub-box > table.split-sub-table > tbody > tr:nth-of-type(1) > td.fw-500.text-main:nth-of-type(4)",
+      "snippet": "60",
+      "createdAt": "2026-12-30 16:35",
+      "updatedAt": "2026-12-30 16:35",
+      "author": "产品方"
+    },
+    {
+      "id": "rv_1798620067009_s1h5",
+      "seq": 3,
+      "moduleName": "交付管理 / 订单台账 / 弹窗：编辑订单明细",
+      "menuPath": [
+        "交付管理",
+        "订单台账"
+      ],
+      "route": {
+        "page": "orders",
+        "mode": "compact"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "这个置灰色，无法修改。",
+      "note": "",
+      "status": "pending",
+      "selector": "#edInvCode",
+      "snippet": "请输入存货编码",
+      "createdAt": "2026-12-30 16:41",
+      "updatedAt": "2026-12-30 16:41",
+      "author": "产品方"
+    },
+    {
+      "id": "rv_1798620089892_d3ia",
+      "seq": 4,
+      "moduleName": "交付管理 / 订单台账 / 弹窗：编辑订单明细",
+      "menuPath": [
+        "交付管理",
+        "订单台账"
+      ],
+      "route": {
+        "page": "orders",
+        "mode": "compact"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "如果已拆单，无法进行修改。",
+      "note": "",
+      "status": "pending",
+      "selector": "#edQty",
+      "snippet": "100",
+      "createdAt": "2026-12-30 16:41",
+      "updatedAt": "2026-12-30 16:41",
+      "author": "产品方"
+    },
+    {
+      "id": "rv_1798623164671_vlnv",
+      "seq": 5,
+      "moduleName": "交付管理 / 环节处理 / 发货环节",
+      "menuPath": [
+        "交付管理",
+        "环节处理",
+        "发货环节"
+      ],
+      "route": {
+        "page": "workbench",
+        "stage": "SHIPPING",
+        "scope": "TODO"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "每个环节，哪个人，每次的转交记录，应该在那个地方展示，目前只展示在了，日期里面。",
+      "note": "",
+      "status": "pending",
+      "selector": "#wbTabs",
+      "snippet": "仓储环节 1 采购环节 1 原料入库检测环节 1 生产环节 1 发货出库检测环节 1 技术评价环节 1 发货环节 5",
+      "createdAt": "2026-12-30 17:32",
+      "updatedAt": "2026-12-30 17:32",
+      "author": "产品方"
+    },
+    {
+      "id": "rv_1798624425355_hut1",
+      "seq": 6,
+      "moduleName": "交付管理 / 交付总览",
+      "menuPath": [
+        "交付管理",
+        "交付总览"
+      ],
+      "route": {
+        "page": "dashboard"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "按照数量，去统计延期和按时交付，无法统计，因为存在修改要求到货日期的情况，一旦修改要求到货日期，就存在一个产品，一部分按时发货，一部分延期发货，一个数量不能有两种状态。",
+      "note": "",
+      "status": "pending",
+      "selector": "#sw-dashCustMetric > button.metric-switch-btn:nth-of-type(1)",
+      "snippet": "按数量",
+      "createdAt": "2026-12-30 17:53",
+      "updatedAt": "2026-12-30 17:53",
+      "author": "产品方"
+    },
+    {
+      "id": "rv_1798625332329_t3zb",
+      "seq": 7,
+      "moduleName": "交付管理 / 订单台账 / 新增订单",
+      "menuPath": [
+        "交付管理",
+        "订单台账",
+        "新增订单"
+      ],
+      "route": {
+        "page": "create"
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "支持重复添加，支持不同的地址",
+      "note": "",
+      "status": "pending",
+      "selector": "#inpProd-1",
+      "snippet": "搜索存货编码/编号/名称",
+      "createdAt": "2026-12-30 18:08",
+      "updatedAt": "2026-12-30 18:08",
+      "author": "产品方"
+    }
+  ]
+}

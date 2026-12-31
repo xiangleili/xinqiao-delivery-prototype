@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新桥交付管理系统 · 原型导航</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #EEF3FB;
+      color: #1D2129;
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 32px 20px;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E4E7ED;
+      border-radius: 4px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+    h2 { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+    .sub { color: #606266; font-size: 13px; }
+    .list { list-style: none; }
+    .list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid #EBEEF5;
+      gap: 12px;
+    }
+    .list li:last-child { border-bottom: none; }
+    .item-name { font-weight: 600; color: #1D2129; }
+    .item-desc { font-size: 12.5px; color: #606266; margin-top: 2px; }
+    a.open-btn {
+      display: inline-block;
+      padding: 6px 14px;
+      background: #206DF7;
+      color: #FFFFFF;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    a.open-btn:hover { background: #195CD6; }
+    ol { padding-left: 20px; color: #303133; font-size: 13px; }
+    ol li { margin-bottom: 6px; }
+    code { background: #F5F7FA; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>新桥交付管理系统 · 高保真原型</h1>
+      <div class="sub">拉取本仓库后，直接双击打开以下 HTML 文件即可离线查看与标注。</div>
+    </div>
+    <div class="card">
+      <h2>原型入口</h2>
+      <ul class="list">
+        <li>
+          <div>
+            <div class="item-name">PC 端高保真原型（V1.10）</div>
+            <div class="item-desc">交付总览、订单台账、环节处理、统计报表、基础资料与系统管理</div>
+          </div>
+          <a class="open-btn" href="./新桥年底保交付-PC端高保真原型-V1.10-20261225.html">打开 PC 端</a>
+        </li>
+        <li>
+          <div>
+            <div class="item-name">微信小程序端高保真原型（v1.14）</div>
+            <div class="item-desc">移动端交付总览、待办处理、订单进度与通知</div>
+          </div>
+          <a class="open-btn" href="./新桥年底保交付-微信小程序端高保真原型-v1.14.html">打开小程序端</a>
+        </li>
+        <li>
+          <div>
+            <div class="item-name">拆单次数规则确认示例</div>
+            <div class="item-desc">多次拆单（平行展示）与只拆一次（折叠展示）对比示例</div>
+          </div>
+          <a class="open-btn" href="./拆单次数规则确认示例-给客户确认.html">打开示例</a>
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>多人标注协同步骤（互不覆盖、互不重叠）</h2>
+      <ol>
+        <li>打开原型后按 <code>Alt + L</code> 打开右侧评审清单，先在顶部「评审人」里填自己的名字（如 <code>开发-张三</code>）。</li>
+        <li>点击「导入存档 (.json)」，选择 <code>reviews/</code> 目录下的已有标注文件，系统会按标注 ID 增量合并，保留双方所有标注。</li>
+        <li>按 <code>Alt + A</code> 开启打点标注，在页面元素上点击即可备注；同一位置有多人标注时，图钉会自动错开，不会重叠。</li>
+        <li>标注完成后点「导出存档 (.json)」，将导出的自己姓名文件放入 <code>reviews/</code> 目录并提交推送（不要修改别人的标注文件）。</li>
+      </ol>
+    </div>
+  </div>
+</body>
+</html>

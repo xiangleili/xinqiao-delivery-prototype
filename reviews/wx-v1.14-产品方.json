@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "projectName": "新桥保交付 · 微信小程序 v1.14",
+    "fileName": "新桥年底保交付-微信小程序端高保真原型-v1.14.html",
+    "round": "第 1 轮评审",
+    "reviewDate": "2026-12-30",
+    "reviewer": "产品方",
+    "owner": ""
+  },
+  "nextSeq": 2,
+  "items": [
+    {
+      "id": "rv_1798623290491_z1mf",
+      "seq": 1,
+      "moduleName": "进度详情",
+      "menuPath": [
+        "进度详情"
+      ],
+      "route": {
+        "page": "detail",
+        "detail": 107
+      },
+      "category": "文案修改",
+      "priority": "中",
+      "comment": "订单环节，没有停留时间，注意检查下，所有的页面，订单环节，都不能记录停留时间，包括PC端的统计",
+      "note": "",
+      "status": "pending",
+      "selector": "div.dt-card:nth-of-type(2) > div.tl-list:nth-of-type(2) > div.tl-node.done:nth-of-type(1) > div.tl-row-head.clickable:nth-of-type(2) > span.tl-meta-right:nth-of-type(2) > span.tl-quiet-st:nth-of-type(2)",
+      "snippet": "停留不足 1 天",
+      "createdAt": "2026-12-30 17:34",
+      "updatedAt": "2026-12-30 17:34",
+      "author": "产品方"
+    }
+  ]
+}

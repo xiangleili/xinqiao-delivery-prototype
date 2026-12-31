@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "file": "pc-v1.10-产品方.json",
+      "prototype": "新桥年底保交付-PC端高保真原型-V1.10-20261225.html",
+      "author": "产品方"
+    },
+    {
+      "file": "wx-v1.14-产品方.json",
+      "prototype": "新桥年底保交付-微信小程序端高保真原型-v1.14.html",
+      "author": "产品方"
+    }
+  ]
+}
