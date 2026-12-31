@@ -2600,28 +2600,28 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
               </div>
 
               <div class="form-field">
-                <label>到货地点</label>
-                <input class="input" id="inpRegion" placeholder="请输入到货地点" />
-              </div>
-
-              <div class="form-field">
                 <label><span class="req">*</span>下单日期</label>
-                <input class="input" type="date" id="inpOrderDate" value="2026-12-03" onchange="recalcOrderCycle()" />
+                <input class="input" type="date" id="inpOrderDate" value="2026-12-03" onchange="renderCreatePage()" />
               </div>
 
               <div class="form-field">
                 <label><span class="req">*</span>要求到货日期</label>
-                <input class="input" type="date" id="inpReqDate" value="2026-12-10" onchange="recalcOrderCycle(); syncDefaultRowReqDate();" />
-              </div>
-
-              <div class="form-field">
-                <label>订单性质</label>
-                <input class="input" id="inpCycle" value="正常订单" disabled />
+                <input class="input" type="date" id="inpReqDate" value="2026-12-10" onchange="syncDefaultRowReqDate()" />
               </div>
 
               <div class="form-field">
                 <label>收货人 / 电话</label>
                 <input class="input" id="inpReceiver" placeholder="-" disabled />
+              </div>
+
+              <div class="form-field" style="grid-column: span 4;">
+                <label>默认到货地址（选完自动带入下方各产品行，各行可再单独调整）</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <select class="select" id="inpAddrProv" style="width:130px;" onchange="onHeaderAddrChange('prov')"></select>
+                  <select class="select" id="inpAddrCity" style="width:130px;" onchange="onHeaderAddrChange('city')"></select>
+                  <select class="select" id="inpAddrDist" style="width:130px;" onchange="onHeaderAddrChange('dist')"></select>
+                  <input class="input" id="inpAddrDetail" style="flex:1;min-width:220px;" placeholder="请输入详细街道、门牌号或分厂名称" oninput="onHeaderAddrChange('detail')" />
+                </div>
               </div>
 
               <div class="form-field" style="grid-column: span 4;">
@@ -2642,14 +2642,16 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
               <table>
                 <thead>
                   <tr>
-                    <th style="width:50px;">序号</th>
-                    <th style="width:280px;"><span class="req">*</span>产品选择</th>
-                    <th>存货编码</th>
-                    <th>产品编号</th>
-                    <th>产品类型</th>
-                    <th style="width:130px;"><span class="req">*</span>订单数量 (kg)</th>
-                    <th style="width:155px;"><span class="req">*</span>要求到货日期</th>
-                    <th class="col-action" style="width:76px;">操作</th>
+                    <th style="width:46px;">序号</th>
+                    <th style="width:230px;"><span class="req">*</span>产品选择</th>
+                    <th style="width:100px;">存货编码</th>
+                    <th style="width:92px;">产品编号</th>
+                    <th style="width:72px;">产品类型</th>
+                    <th style="width:110px;"><span class="req">*</span>订单数量 (kg)</th>
+                    <th style="width:140px;"><span class="req">*</span>要求到货日期</th>
+                    <th style="width:82px;text-align:center;">订单性质</th>
+                    <th style="min-width:340px;">到货地址（省/市/区 + 详细地址）</th>
+                    <th class="col-action" style="width:64px;">操作</th>
                   </tr>
                 </thead>
                 <tbody id="createItemsTbody"></tbody>
@@ -6077,7 +6079,7 @@ function openEditOrderModal(itemId) {
         </select>
       </div>
       <div class="form-field"><label><span class="req">*</span>订单数量 (kg)</label><input class="input" type="number" min="${Math.max(1, shipped)}" id="edQty" value="${it.orderQty}" /></div>
-      <div class="form-field"><label><span class="req">*</span>下单日期</label><input class="input" type="date" id="edOrderDate" value="${it.orderDate}" onchange="syncEditOrderNature()" /></div>
+      <div class="form-field"><label><span class="req">*</span>下单日期</label><input class="input" type="date" id="edOrderDate" value="${it.orderDate}" disabled title="下单日期建单后不可修改" /></div>
       <div class="form-field"><label><span class="req">*</span>要求到货日期</label><input class="input" type="date" id="edReqDate" value="${it.requiredDate}" disabled title="请在订单台账中单独修改交期" /></div>
       <div class="form-field"><label>订单性质</label><input class="input" id="edNature" value="${getOrderNatureLabel(it)}" disabled /></div>
       <div class="form-field"><label>到货地点</label><input class="input" id="edRegion" value="${it.region || ''}" /></div>
@@ -6095,7 +6097,7 @@ function saveOrderEdit(itemId) {
   const it = state.items.find(x => x.id === itemId);
   if (!canOrder('edit')) return showToast('无权执行此操作', 'error');
   if (!it || it.isVoided || it.currentStage === 'DONE' || isItemClosed(it)) return showToast('订单已结束，无法操作', 'error');
-  const orderDate = document.getElementById('edOrderDate').value;
+  const orderDate = it.orderDate;
   const reqDate = it.requiredDate;
   const qty = Number(document.getElementById('edQty').value);
   const shipped = getShippedQty(it);
@@ -6106,10 +6108,8 @@ function saveOrderEdit(itemId) {
   const newCustomer = document.getElementById('edCustomer').value;
   if (it.customerName !== newCustomer) changes.push(`客户：${it.customerName} → ${newCustomer}`);
   if (it.orderQty !== qty) changes.push(`数量：${it.orderQty} → ${qty} kg`);
-  if (it.orderDate !== orderDate) changes.push(`下单日：${it.orderDate} → ${orderDate}`);
 
   it.customerName = newCustomer;
-  it.orderDate = orderDate;
   it.requiredDate = reqDate;
   it.orderQty = qty;
   it.region = document.getElementById('edRegion').value.trim();
@@ -6213,14 +6213,194 @@ function exportLedger() {
 }
 
 // PAGE 2: CREATE ORDER
+const CHINA_AREA_TREE = {
+  '湖北省': {
+    '武汉市': ['东西湖区', '江汉区', '武昌区', '汉阳区', '洪山区', '蔡甸区'],
+    '襄阳市': ['襄城区', '樊城区', '高新区'],
+    '宜昌市': ['西陵区', '伍家岗区', '夷陵区'],
+    '恩施州': ['恩施市', '利川市']
+  },
+  '云南省': {
+    '昆明市': ['五华区', '盘龙区', '官渡区', '西山区', '呈贡区'],
+    '玉溪市': ['红塔区', '江川区'],
+    '曲靖市': ['麒麟区', '沾益区'],
+    '红河州': ['弥勒市', '蒙自市']
+  },
+  '浙江省': {
+    '杭州市': ['西湖区', '上城区', '滨江区', '余杭区', '萧山区'],
+    '宁波市': ['海曙区', '鄞州区', '北仑区']
+  },
+  '湖南省': {
+    '长沙市': ['雨花区', '芙蓉区', '岳麓区', '开福区'],
+    '常德市': ['武陵区', '鼎城区'],
+    '郴州市': ['北湖区', '苏仙区'],
+    '株洲市': ['天元区', '芦淞区']
+  },
+  '广东省': {
+    '广州市': ['天河区', '越秀区', '海珠区', '黄埔区', '白云区'],
+    '韶关市': ['武江区', '浈江区'],
+    '梅州市': ['梅江区', '梅县区'],
+    '湛江市': ['赤坎区', '霞山区']
+  },
+  '江苏省': {
+    '南京市': ['建邺区', '鼓楼区', '江宁区', '栖霞区'],
+    '徐州市': ['云龙区', '泉山区'],
+    '淮安市': ['清江浦区', '淮阴区']
+  },
+  '河南省': {
+    '郑州市': ['金水区', '管城回族区', '郑东新区', '经开区'],
+    '许昌市': ['魏都区', '建安区'],
+    '新郑市': ['市区', '新港产业集聚区']
+  },
+  '上海市': {
+    '上海市': ['杨浦区', '浦东新区', '黄浦区', '闵行区']
+  },
+  '四川省': {
+    '成都市': ['龙泉驿区', '锦江区', '高新区'],
+    '什邡市': ['方亭街道', '经开区']
+  },
+  '安徽省': {
+    '合肥市': ['高新区', '蜀山区', '包河区'],
+    '芜湖市': ['镜湖区', '鸠江区'],
+    '蚌埠市': ['禹会区', '龙子湖区']
+  }
+};
+
+function parseCustomerAddressParts(regionStr, addrStr) {
+  const full = `${regionStr || ''} ${addrStr || ''}`;
+  let prov = '', city = '', dist = '', detail = addrStr || '';
+  for (const p of Object.keys(CHINA_AREA_TREE)) {
+    const pShort = p.replace(/[省市]$/, '');
+    if (full.includes(p) || full.includes(pShort)) {
+      prov = p;
+      const cities = CHINA_AREA_TREE[p];
+      for (const c of Object.keys(cities)) {
+        const cShort = c.replace(/[市州]$/, '');
+        if (full.includes(c) || full.includes(cShort)) {
+          city = c;
+          for (const d of cities[c]) {
+            if (full.includes(d)) { dist = d; break; }
+          }
+          if (!dist) dist = cities[c][0] || '';
+          break;
+        }
+      }
+      if (!city) {
+        city = Object.keys(cities)[0] || '';
+        dist = (cities[city] || [])[0] || '';
+      }
+      break;
+    }
+  }
+  if (detail && city && detail.startsWith(city)) detail = detail.slice(city.length);
+  if (detail && dist && detail.startsWith(dist)) detail = detail.slice(dist.length);
+  return { prov, city, dist, detail: detail.trim() };
+}
+
+function buildAreaOptions(list, selected, placeholder) {
+  return `<option value="">${placeholder}</option>` + (list || []).map(v => `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}</option>`).join('');
+}
+
+function getHeaderAddrObj() {
+  return {
+    prov: document.getElementById('inpAddrProv')?.value || '',
+    city: document.getElementById('inpAddrCity')?.value || '',
+    dist: document.getElementById('inpAddrDist')?.value || '',
+    detail: (document.getElementById('inpAddrDetail')?.value || '').trim()
+  };
+}
+
+function syncHeaderAddrSelects(prov, city, dist, detail) {
+  const pEl = document.getElementById('inpAddrProv');
+  const cEl = document.getElementById('inpAddrCity');
+  const dEl = document.getElementById('inpAddrDist');
+  const detEl = document.getElementById('inpAddrDetail');
+  if (!pEl || !cEl || !dEl) return;
+  const provList = Object.keys(CHINA_AREA_TREE);
+  pEl.innerHTML = buildAreaOptions(provList, prov, '选择省');
+  const cities = prov && CHINA_AREA_TREE[prov] ? Object.keys(CHINA_AREA_TREE[prov]) : [];
+  const validCity = cities.includes(city) ? city : (cities[0] || '');
+  cEl.innerHTML = buildAreaOptions(cities, validCity, '选择市');
+  const dists = (prov && validCity && CHINA_AREA_TREE[prov]?.[validCity]) ? CHINA_AREA_TREE[prov][validCity] : [];
+  const validDist = dists.includes(dist) ? dist : (dists[0] || '');
+  dEl.innerHTML = buildAreaOptions(dists, validDist, '选择区/县');
+  if (detEl && detail !== undefined) detEl.value = detail;
+}
+
+function onHeaderAddrChange(level) {
+  const cur = getHeaderAddrObj();
+  if (level === 'prov') {
+    const cities = cur.prov && CHINA_AREA_TREE[cur.prov] ? Object.keys(CHINA_AREA_TREE[cur.prov]) : [];
+    const firstCity = cities[0] || '';
+    const firstDist = firstCity ? ((CHINA_AREA_TREE[cur.prov]?.[firstCity] || [])[0] || '') : '';
+    syncHeaderAddrSelects(cur.prov, firstCity, firstDist);
+  } else if (level === 'city') {
+    const dists = (cur.prov && cur.city && CHINA_AREA_TREE[cur.prov]?.[cur.city]) ? CHINA_AREA_TREE[cur.prov][cur.city] : [];
+    syncHeaderAddrSelects(cur.prov, cur.city, dists[0] || '');
+  }
+  const latest = getHeaderAddrObj();
+  state.createRows.forEach(r => {
+    if (!r.addrCustom) {
+      r.addrProv = latest.prov;
+      r.addrCity = latest.city;
+      r.addrDist = latest.dist;
+      r.addrDetail = latest.detail;
+    }
+  });
+  renderCreatePage();
+}
+
+function updateCreateRowAddr(uid, field, val) {
+  const row = state.createRows.find(r => r.uid === uid);
+  if (!row) return;
+  row.addrCustom = true;
+  if (field === 'prov') {
+    row.addrProv = val;
+    const cities = val && CHINA_AREA_TREE[val] ? Object.keys(CHINA_AREA_TREE[val]) : [];
+    row.addrCity = cities[0] || '';
+    row.addrDist = row.addrCity ? ((CHINA_AREA_TREE[val]?.[row.addrCity] || [])[0] || '') : '';
+    renderCreatePage();
+  } else if (field === 'city') {
+    row.addrCity = val;
+    const dists = (row.addrProv && val && CHINA_AREA_TREE[row.addrProv]?.[val]) ? CHINA_AREA_TREE[row.addrProv][val] : [];
+    row.addrDist = dists[0] || '';
+    renderCreatePage();
+  } else if (field === 'dist') {
+    row.addrDist = val;
+  } else if (field === 'detail') {
+    row.addrDetail = val;
+  }
+}
+
+function getCreateRowNatureHtml(orderDate, reqDate) {
+  if (!orderDate || !reqDate) return '<span class="muted">-</span>';
+  if (daysBetween(orderDate, reqDate) < 0) return '<span style="color:#F56C6C;font-size:12px;">日期无效</span>';
+  const wd = workdaysBetween(orderDate, reqDate);
+  return wd <= 5
+    ? '<span style="color:#E6A23C;font-weight:600;font-size:12.5px;">紧急</span>'
+    : '<span style="color:#606266;font-size:12.5px;">正常</span>';
+}
+
 function renderCreatePage() {
+  const pEl = document.getElementById('inpAddrProv');
+  if (pEl && !pEl.options.length) {
+    syncHeaderAddrSelects('', '', '', '');
+  }
   const creatorSel = document.getElementById('inpCreator');
   const salesUsers = state.users.filter(u => u.dept === document.getElementById('inpDept').value || u.role === 'SALES');
   creatorSel.innerHTML = (salesUsers.length ? salesUsers : state.users)
     .map(u => `<option value="${u.name}">${u.name}（${u.dept}）</option>`).join('');
 
+  const orderDate = document.getElementById('inpOrderDate')?.value || '';
+  const defReqDate = document.getElementById('inpReqDate')?.value || '';
+  const provList = Object.keys(CHINA_AREA_TREE);
+
   const tbody = document.getElementById('createItemsTbody');
-  tbody.innerHTML = state.createRows.map((row, idx) => `
+  tbody.innerHTML = state.createRows.map((row, idx) => {
+    const rDate = row.requiredDate || defReqDate;
+    const cities = row.addrProv && CHINA_AREA_TREE[row.addrProv] ? Object.keys(CHINA_AREA_TREE[row.addrProv]) : [];
+    const dists = (row.addrProv && row.addrCity && CHINA_AREA_TREE[row.addrProv]?.[row.addrCity]) ? CHINA_AREA_TREE[row.addrProv][row.addrCity] : [];
+    return `
     <tr>
       <td>${idx + 1}</td>
       <td>
@@ -6234,15 +6414,25 @@ function renderCreatePage() {
       <td class="fw-500 text-main">${row.inventoryCode || '<span class="muted">-</span>'}</td>
       <td class="fw-500 text-main">${row.code || '<span class="muted">-</span>'}</td>
       <td>${row.type ? getProductTypeName(row.type) : '<span class="muted">-</span>'}</td>
-      <td><input class="input" type="number" min="1" style="width:96px" value="${row.qty}" onchange="updateCreateRowQty(${row.uid}, this.value)" /></td>
-      <td><input class="input" type="date" value="${row.requiredDate || document.getElementById('inpReqDate').value}" onchange="updateCreateRowReqDate(${row.uid}, this.value)" /></td>
+      <td><input class="input" type="number" min="1" style="width:88px" value="${row.qty}" onchange="updateCreateRowQty(${row.uid}, this.value)" /></td>
+      <td><input class="input" type="date" style="width:132px" value="${rDate}" onchange="updateCreateRowReqDate(${row.uid}, this.value)" /></td>
+      <td style="text-align:center;">${getCreateRowNatureHtml(orderDate, rDate)}</td>
+      <td>
+        <div style="display:flex;gap:4px;align-items:center;flex-wrap:nowrap;">
+          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'prov', this.value)">${buildAreaOptions(provList, row.addrProv || '', '省')}</select>
+          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'city', this.value)">${buildAreaOptions(cities, row.addrCity || '', '市')}</select>
+          <select class="select" style="width:86px;padding:0 4px;" onchange="updateCreateRowAddr(${row.uid}, 'dist', this.value)">${buildAreaOptions(dists, row.addrDist || '', '区/县')}</select>
+          <input class="input" style="min-width:130px;flex:1;" value="${row.addrDetail || ''}" placeholder="详细地址" oninput="updateCreateRowAddr(${row.uid}, 'detail', this.value)" />
+        </div>
+      </td>
       <td class="col-action">
         <div class="table-actions">
           <button class="btn-link danger" onclick="removeCreateRow(${row.uid})">删除</button>
         </div>
       </td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 }
 
 function openCombo(type) {
@@ -6275,9 +6465,19 @@ function selectCustomer(id) {
   const c = state.customers.find(x => x.id === id);
   if (!c) return;
   document.getElementById('inpCustomer').value = c.name;
-  document.getElementById('inpRegion').value = c.region;
   document.getElementById('inpReceiver').value = `${c.receiver} / ${c.phone}`;
+  const parts = parseCustomerAddressParts(c.region, c.addr);
+  syncHeaderAddrSelects(parts.prov, parts.city, parts.dist, parts.detail);
+  state.createRows.forEach(r => {
+    if (!r.addrCustom) {
+      r.addrProv = parts.prov;
+      r.addrCity = parts.city;
+      r.addrDist = parts.dist;
+      r.addrDetail = parts.detail;
+    }
+  });
   closeAllCombos();
+  renderCreatePage();
 }
 function selectDept(name) {
   document.getElementById('inpDept').value = name;
@@ -6307,10 +6507,6 @@ function selectProduct(uid, prodId) {
   const p = state.products.find(x => x.id === prodId);
   const row = state.createRows.find(r => r.uid === uid);
   if (!p || !row) return;
-  if (state.createRows.some(r => r.uid !== uid && r.code === p.code)) {
-    showToast(`产品 ${p.code} 已存在，请勿重复添加`, 'error');
-    return;
-  }
   row.productId = p.id; row.inventoryCode = p.inventoryCode; row.code = p.code; row.name = p.name; row.type = p.type;
   closeAllCombos();
   renderCreatePage();
@@ -6323,7 +6519,12 @@ document.addEventListener('click', e => {
 });
 function addProductRow() {
   const defDate = document.getElementById('inpReqDate')?.value || '2026-12-10';
-  state.createRows.push({ uid: Date.now(), productId: null, inventoryCode: '', code: '', name: '', type: '', qty: 50, requiredDate: defDate });
+  const hdrAddr = getHeaderAddrObj();
+  state.createRows.push({
+    uid: Date.now() + Math.floor(Math.random() * 1000),
+    productId: null, inventoryCode: '', code: '', name: '', type: '', qty: 50, requiredDate: defDate,
+    addrProv: hdrAddr.prov, addrCity: hdrAddr.city, addrDist: hdrAddr.dist, addrDetail: hdrAddr.detail, addrCustom: false
+  });
   renderCreatePage();
 }
 function removeCreateRow(uid) {
@@ -6337,20 +6538,15 @@ function updateCreateRowQty(uid, val) {
 }
 function updateCreateRowReqDate(uid, val) {
   const row = state.createRows.find(r => r.uid === uid);
-  if (row) row.requiredDate = val;
+  if (row) {
+    row.requiredDate = val;
+    renderCreatePage();
+  }
 }
 function syncDefaultRowReqDate() {
   const defDate = document.getElementById('inpReqDate').value;
   state.createRows.forEach(r => { if (!r.requiredDate) r.requiredDate = defDate; });
   renderCreatePage();
-}
-function recalcOrderCycle() {
-  const d1 = document.getElementById('inpOrderDate').value;
-  const d2 = document.getElementById('inpReqDate').value;
-  if (d1 && d2) {
-    const diff = daysBetween(d1, d2);
-    document.getElementById('inpCycle').value = diff >= 0 ? (diff <= 5 ? '紧急订单' : '正常订单') : '日期无效';
-  }
 }
 function submitNewOrder() {
   if (!canOrder('create')) return showToast('无权执行此操作', 'error');
@@ -6359,24 +6555,38 @@ function submitNewOrder() {
   const reqDate = document.getElementById('inpReqDate').value;
   const creatorName = document.getElementById('inpCreator').value || '张三';
   const deptName = document.getElementById('inpDept')?.value || '市场运营中心';
-  const region = document.getElementById('inpRegion').value || '湖北武汉';
+  const hdrAddr = getHeaderAddrObj();
 
   if (!customerName) return showToast('请选择客户名称', 'error');
-  if (!reqDate || daysBetween(orderDate, reqDate) < 0) return showToast('请填写正确的要求到货日期', 'error');
+  if (!orderDate) return showToast('请选择下单日期', 'error');
   const validRows = state.createRows.filter(r => r.code && r.qty > 0);
   if (!validRows.length) return showToast('请至少填写 1 条有效产品明细', 'error');
+  const badDateRow = validRows.find(r => {
+    const d = r.requiredDate || reqDate;
+    return !d || daysBetween(orderDate, d) < 0;
+  });
+  if (badDateRow) return showToast(`产品 ${badDateRow.name} 的要求到货日期不能早于下单日期`, 'error');
   const missingSpiceInv = validRows.find(r => r.type === 'SPICE' && !(r.inventoryCode || '').trim());
   if (missingSpiceInv) return showToast(`香料产品 ${missingSpiceInv.name} 必须维护存货编码`, 'error');
 
   const orderNo = '20261203' + String(Math.floor(10000000 + Math.random() * 89999999));
   let firstNewItem = null;
   validRows.forEach((r, i) => {
+    const p = r.addrProv || hdrAddr.prov || '';
+    const c = r.addrCity || hdrAddr.city || '';
+    const d = r.addrDist || hdrAddr.dist || '';
+    const det = (r.addrDetail !== undefined ? r.addrDetail : hdrAddr.detail) || '';
+    const rowRegion = (p || c) ? `${p.replace(/[省市]$/, '')}${c.replace(/[市州]$/, '')}` : '湖北武汉';
+    const rowFullAddr = [p, c, d, det].filter(Boolean).join('');
+    const rowReqDate = r.requiredDate || reqDate;
     const newItem = {
-      id: Date.now() + i, orderNo, customerName, creatorName, deptName, orderDate, requiredDate: r.requiredDate || reqDate, region,
+      id: Date.now() + i, orderNo, customerName, creatorName, deptName, orderDate, requiredDate: rowReqDate,
+      originalRequiredDate: rowReqDate,
+      region: rowRegion, receiveAddr: rowFullAddr || rowRegion,
       inventoryCode: r.inventoryCode || '', productCode: r.code, productName: r.name, productType: r.type, orderQty: r.qty,
       currentStage: 'WAREHOUSE', stageEnteredDate: TODAY,
       involvePurchase: null, involveTechEval: null, involveRawQc: null, involveProduction: null,
-      stageStay: { WAREHOUSE: { enterDate: orderDate, leaveDate: '', days: null } },
+      stageStay: { WAREHOUSE: { enterDate: TODAY, leaveDate: '', days: null } },
       reverseReq: false,
       stockQty: null, isStockEnough: null, rawReqDate: '', rawArrivedDate: '',
       needTechEval: null, purchaseType: '', rawPurchaseDate: '', rawEtaDate: '',
