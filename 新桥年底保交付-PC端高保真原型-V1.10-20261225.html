@@ -1514,14 +1514,12 @@
     /* Workbench Scheme B: Grouped Columns (Read-Only Prev/Next + Editable Current) */
     .wb-grp-info { background: #F0F1F3 !important; text-align: center !important; border-right: 1px solid #DCDFE6; }
     .wb-sticky-0 { position: sticky; left: 0; z-index: 4; background: #fff; width: 40px; min-width: 40px; }
-    .wb-sticky-1 { position: sticky; left: 0; z-index: 4; background: #fff; width: 196px; min-width: 196px; max-width: 196px; }
-    .wb-sticky-2 { position: sticky; left: 196px; z-index: 4; background: #fff; width: 106px; min-width: 106px; }
-    .wb-sticky-3 { position: sticky; left: 302px; z-index: 4; background: #fff; width: 124px; min-width: 124px; box-shadow: 4px 0 8px rgba(0,0,0,0.04); }
-    .wb-sticky-1-s { position: sticky; left: 40px; z-index: 4; background: #fff; width: 196px; min-width: 196px; max-width: 196px; }
-    .wb-sticky-2-s { position: sticky; left: 236px; z-index: 4; background: #fff; width: 106px; min-width: 106px; }
-    .wb-sticky-3-s { position: sticky; left: 342px; z-index: 4; background: #fff; width: 124px; min-width: 124px; box-shadow: 4px 0 8px rgba(0,0,0,0.04); }
-    thead th.wb-sticky-0, thead th.wb-sticky-1, thead th.wb-sticky-2, thead th.wb-sticky-3, thead th.wb-sticky-1-s, thead th.wb-sticky-2-s, thead th.wb-sticky-3-s { background: #F0F1F3 !important; z-index: 7; }
-    tbody tr:hover td.wb-sticky-0, tbody tr:hover td.wb-sticky-1, tbody tr:hover td.wb-sticky-2, tbody tr:hover td.wb-sticky-3, tbody tr:hover td.wb-sticky-1-s, tbody tr:hover td.wb-sticky-2-s, tbody tr:hover td.wb-sticky-3-s { background: #F7F9FC; }
+    .wb-sticky-1 { position: sticky; left: 0; z-index: 4; background: #fff; width: 162px; min-width: 162px; max-width: 162px; }
+    .wb-sticky-2 { position: sticky; left: 162px; z-index: 4; background: #fff; width: 158px; min-width: 158px; max-width: 158px; box-shadow: 4px 0 8px rgba(0,0,0,0.04); }
+    .wb-sticky-1-s { position: sticky; left: 40px; z-index: 4; background: #fff; width: 162px; min-width: 162px; max-width: 162px; }
+    .wb-sticky-2-s { position: sticky; left: 202px; z-index: 4; background: #fff; width: 158px; min-width: 158px; max-width: 158px; box-shadow: 4px 0 8px rgba(0,0,0,0.04); }
+    thead th.wb-sticky-0, thead th.wb-sticky-1, thead th.wb-sticky-2, thead th.wb-sticky-1-s, thead th.wb-sticky-2-s { background: #F0F1F3 !important; z-index: 7; }
+    tbody tr:hover td.wb-sticky-0, tbody tr:hover td.wb-sticky-1, tbody tr:hover td.wb-sticky-2, tbody tr:hover td.wb-sticky-1-s, tbody tr:hover td.wb-sticky-2-s { background: #F7F9FC; }
     .wb-grp-ro {
       background: #F4F5F7 !important;
       color: var(--el-text-color-regular) !important;
@@ -7424,20 +7422,24 @@ function buildWbThead(stageName, editGroupsOrCols, prevSpecs, nextSpecs = [], ac
   const nextSub = (nextSpecs || []).map(spec => spec.cols.map(c => `<th class="wb-th-ro">${c.label}</th>`).join('')).join('');
   const c1 = hasExpandCol ? 'wb-sticky-1-s' : 'wb-sticky-1';
   const c2 = hasExpandCol ? 'wb-sticky-2-s' : 'wb-sticky-2';
-  const c3 = hasExpandCol ? 'wb-sticky-3-s' : 'wb-sticky-3';
   return `
     <tr>
       ${hasExpandCol ? '<th rowspan="2" style="text-align:center;" class="wb-grp-info wb-sticky-0"></th>' : ''}
-      <th colspan="3" class="wb-grp-info ${c1}">订单信息</th>
+      <th colspan="8" class="wb-grp-info ${c1}">订单信息</th>
       ${prevTop}
       ${editTop}
       ${nextTop}
       <th rowspan="2" class="col-action sticky-col-right" style="width:${actionWidth}px;">操作</th>
     </tr>
     <tr>
-      <th class="${c1}">订单 / 客户 / 产品</th>
-      <th class="${c2}">要求到货日期</th>
-      <th class="${c3}">收货地址</th>
+      <th class="${c1}">订单编号</th>
+      <th class="${c2}">产品名称</th>
+      <th style="width:168px;">客户名称</th>
+      <th style="width:98px;">存货编码</th>
+      <th style="width:68px;text-align:center;">产品类型</th>
+      <th style="width:96px;text-align:right;">订单数量(kg)</th>
+      <th style="width:108px;">要求到货日期</th>
+      <th style="width:168px;">收货地址</th>
       ${prevSub}
       ${editSub}
       ${nextSub}
@@ -7450,7 +7452,7 @@ function scrollWorkbenchToCurrentStage() {
     const wrap = document.querySelector('#page-workbench .table-wrap');
     const anchor = document.getElementById('wbEditGrpAnchor');
     if (!wrap || !anchor) return;
-    const stickyLeftWidth = state.activeWbStage === 'SHIPPING' ? 466 : 426;
+    const stickyLeftWidth = state.activeWbStage === 'SHIPPING' ? 360 : 320;
     wrap.scrollLeft = Math.max(0, anchor.offsetLeft - stickyLeftWidth);
   });
 }
@@ -7493,17 +7495,29 @@ function getLastTransferReason(it) {
   return '';
 }
 
-function renderWbOrderCell(it, isTodo) {
+function renderWbInfoCells(it, isTodo, hasExpandCol) {
+  const c1 = hasExpandCol ? 'wb-sticky-1-s' : 'wb-sticky-1';
+  const c2 = hasExpandCol ? 'wb-sticky-2-s' : 'wb-sticky-2';
   const lastReason = isTodo ? getLastTransferReason(it) : '';
+  const stayTip = isTodo ? `当前环节停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天` : '';
+  const reasonTip = lastReason ? `&#10;转交说明：${lastReason}` : '';
   return `
-    <div class="fw-500 text-main">${it.orderNo}${renderItemMetaBadges(it)}</div>
-    <div style="font-size:12px;color:var(--el-text-color-regular);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${it.customerName}">${it.customerName}</div>
-    <div class="muted">${it.productName} (${it.orderQty}kg)</div>
-    <div class="muted" style="font-size:11.5px;display:flex;gap:8px;flex-wrap:wrap;"><span>存货 ${it.inventoryCode || '-'}</span><span>${getProductTypeName(it.productType)}</span></div>
-    ${lastReason ? `<div style="font-size:11.5px;color:#B45309;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="转交说明：${lastReason}">转交说明：${lastReason}</div>` : ''}
-    ${isItemClosed(it)
-      ? `<div style="font-size:11.5px;color:#6B7280;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${it.closeReason || ''}">${getStageName(it.currentStage)}：${it.closeReason || '-'}</div>`
-      : (!isTodo ? '<div class="muted" style="font-size:11.5px;">当前：' + getStageName(it.currentStage) + '</div>' : '')}
+    <td class="${c1}" title="${it.orderNo}${reasonTip}">
+      <span class="btn-link fw-500" style="padding:0;font-size:12.5px;" onclick="openTimelineDrawer(${it.id})">${it.orderNo}</span>${renderItemMetaBadges(it)}${lastReason ? `<span style="display:inline-block;margin-left:4px;padding:0 4px;font-size:11px;border-radius:2px;background:#FEF3C7;color:#B45309;" title="转交说明：${lastReason}">转</span>` : ''}
+    </td>
+    <td class="${c2}">
+      <span class="fw-500 text-main" style="display:block;max-width:136px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${it.productName}">${it.productName}</span>
+    </td>
+    <td>
+      <span style="display:block;max-width:148px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${it.customerName}">${it.customerName}</span>
+    </td>
+    <td class="text-main">${it.inventoryCode || '<span class="muted">-</span>'}</td>
+    <td style="text-align:center;">${getProductTypeName(it.productType)}</td>
+    <td style="text-align:right;font-variant-numeric:tabular-nums;" class="fw-500 text-main">${it.orderQty}</td>
+    <td title="${stayTip}">${it.requiredDate}</td>
+    <td title="${getOrderFullAddr(it)}">
+      <span style="display:block;max-width:148px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span>
+    </td>
   `;
 }
 
@@ -7601,15 +7615,13 @@ function renderWorkbench(autoScroll = false) {
   if (stageObj.code === 'WAREHOUSE') {
     const editCols = ['库存数量 (kg)', '<span class="req">*</span>是否充足', '原料请购日期', '备注'];
     thead.innerHTML = buildWbThead('仓储环节', editCols, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + editCols.length;
+    const totalCols = 9 + roCount + editCols.length;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'WAREHOUSE');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         <td><input class="input" style="width:80px" type="number" id="wh-qty-${it.id}" value="${it.stockQty ?? ''}" ${!editable ? 'disabled' : ''} /></td>
         <td>
           <select class="select" id="wh-enough-${it.id}" ${!editable ? 'disabled' : ''}>
@@ -7642,16 +7654,14 @@ function renderWorkbench(autoScroll = false) {
       }
     ];
     thead.innerHTML = buildWbThead('采购环节', editGroups, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + 11;
+    const totalCols = 9 + roCount + 11;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'PURCHASE');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       const pStatus = it.purchaseStatus || (it.rawPurchaseDate ? '已采购' : '');
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td>
           <select class="select" id="pu-inv-${it.id}" ${!editable ? 'disabled' : ''}>
@@ -7706,15 +7716,13 @@ function renderWorkbench(autoScroll = false) {
       }
     ];
     thead.innerHTML = buildWbThead('生产环节', editGroups, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + 12;
+    const totalCols = 9 + roCount + 12;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'PRODUCTION');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td>
           <select class="select" id="pr-inv-${it.id}" ${!editable ? 'disabled' : ''}>
@@ -7767,7 +7775,7 @@ function renderWorkbench(autoScroll = false) {
   } else if (stageObj.code === 'SHIPPING') {
     const editCols = ['发货领料单制表日期', '发货领料库存核对日期', '发货日期', '发货数量 (kg)', '订单完成情况', 'ERP销售出单完成日期', '备注'];
     thead.innerHTML = buildWbThead('发货环节', editCols, prevSpecs, nextSpecs, 146, true);
-    const totalCols = 5 + roCount + editCols.length;
+    const totalCols = 10 + roCount + editCols.length;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'SHIPPING');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
@@ -7777,7 +7785,7 @@ function renderWorkbench(autoScroll = false) {
       const isExpanded = state.expandedShipIds.includes(it.id);
       const subRowsHtml = (isExpanded && it.shipments.length) ? `
         <tr class="ship-exp-row">
-          <td colspan="${4 + roCount}" style="padding:0;"></td>
+          <td colspan="${9 + roCount}" style="padding:0;"></td>
           <td colspan="${editCols.length + 1}" style="padding:10px 12px 12px 10px;border-left:2px solid var(--el-color-primary);">
             <div class="ship-sub-card">
               <div class="ship-sub-head">
@@ -7817,9 +7825,7 @@ function renderWorkbench(autoScroll = false) {
         <td class="wb-sticky-0" style="text-align:center;">
           ${it.shipments.length ? `<button class="ship-exp-btn ${isExpanded ? 'open' : ''}" onclick="toggleShipExpand(${it.id})" title="${isExpanded ? '收起' : '展开'}历史发货明细（${it.shipments.length} 批）"><iconify-icon icon="material-symbols:chevron-right" width="18"></iconify-icon></button>` : ''}
         </td>
-        <td class="wb-sticky-1-s">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2-s"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : `<div class="muted" style="font-size:11.5px;">${isItemClosed(it) ? '已关闭' : '已完成'}</div>`}</td>
-        <td class="wb-sticky-3-s" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, true)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td><input class="input" type="date" id="sh-material-form-${it.id}" value="${it.materialFormDate || ''}" ${!editable ? 'disabled' : ''} /></td>
         <td><input class="input" type="date" id="sh-material-check-${it.id}" value="${it.materialStockCheckDate || ''}" ${!editable ? 'disabled' : ''} /></td>
@@ -7847,15 +7853,13 @@ function renderWorkbench(autoScroll = false) {
   } else if (stageObj.code === 'TECH_EVAL') {
     const editCols = ['<span class="req">*</span>是否涉及该环节', '收到标样日期', '收到待评价样品日期', '送样部门', '评价类型', '评价日期', '评价结果', '备注'];
     thead.innerHTML = buildWbThead('技术评价环节', editCols, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + editCols.length;
+    const totalCols = 9 + roCount + editCols.length;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'TECH_EVAL');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td>
           <select class="select" id="te-inv-${it.id}" ${!editable ? 'disabled' : ''}>
@@ -7899,15 +7903,13 @@ function renderWorkbench(autoScroll = false) {
   } else if (stageObj.code === 'RAW_QC') {
     const editCols = ['<span class="req">*</span>是否涉及该环节', '样品接收日期', '检测完成日期', '理化指标', '安全性指标', '备注'];
     thead.innerHTML = buildWbThead('原料入库检测环节', editCols, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + editCols.length;
+    const totalCols = 9 + roCount + editCols.length;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'RAW_QC');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td>
           <select class="select" id="rqc-inv-${it.id}" ${!editable ? 'disabled' : ''}>
@@ -7929,15 +7931,13 @@ function renderWorkbench(autoScroll = false) {
   } else {
     const editCols = ['<span class="req">*</span>是否涉及该环节', '送检部门', '样品接收日期', '检测报告出具日期', '理化指标', '安全性指标', '备注'];
     thead.innerHTML = buildWbThead('发货出库检测环节', editCols, prevSpecs, nextSpecs, 136);
-    const totalCols = 4 + roCount + editCols.length;
+    const totalCols = 9 + roCount + editCols.length;
     tbody.innerHTML = list.length ? list.map(it => {
       const isTodo = isItemTodoInStage(it, 'OUT_QC');
       const editable = stageEditable && it.currentStage !== 'DONE' && !isItemClosed(it);
       return `
       <tr data-item-id="${it.id}" class="${isItemClosed(it) ? 'row-closed' : ''}">
-        <td class="wb-sticky-1">${renderWbOrderCell(it, isTodo)}</td>
-        <td class="wb-sticky-2"><div>${it.requiredDate}</div>${isTodo ? `<div class="muted" style="font-size:11.5px;">停留 ${daysBetween(it.stageEnteredDate, TODAY)} 天</div>` : ''}</td>
-        <td class="wb-sticky-3" title="${getOrderFullAddr(it)}"><span style="font-size:12.5px;color:var(--el-text-color-regular);">${getOrderAreaText(it)}</span></td>
+        ${renderWbInfoCells(it, isTodo, false)}
         ${renderMultiRoCells(it, prevSpecs)}
         <td>
           <select class="select" id="oqc-inv-${it.id}" ${!editable ? 'disabled' : ''}>
