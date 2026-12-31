@@ -6089,7 +6089,7 @@ function openEditOrderModal(itemId) {
   const custAddrs = getCustomerAddresses(cust);
   const curFullAddr = it.receiveAddr || it.region || '';
   const matchedAddr = custAddrs.find(a => {
-    const full = [a.unit, [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('')].filter(Boolean).join(' · ');
+    const full = [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('');
     return full === curFullAddr || (a.detail && curFullAddr.includes(a.detail));
   }) || custAddrs[0];
   const selectedAddrId = matchedAddr ? matchedAddr.id : '__legacy__';
@@ -6160,7 +6160,7 @@ function saveOrderEdit(itemId) {
   const chosenAddr = custAddrs.find(a => a.id === addrId);
   if (chosenAddr) {
     const newRegion = `${(chosenAddr.prov || '').replace(/[省市]$/, '')}${(chosenAddr.city || '').replace(/[市州]$/, '')}`;
-    const newFullAddr = [chosenAddr.unit, [chosenAddr.prov, chosenAddr.city, chosenAddr.dist, chosenAddr.detail].filter(Boolean).join('')].filter(Boolean).join(' · ');
+    const newFullAddr = [chosenAddr.prov, chosenAddr.city, chosenAddr.dist, chosenAddr.detail].filter(Boolean).join('');
     if ((it.receiveAddr || '') !== newFullAddr) changes.push(`收货地址：${it.receiveAddr || it.region || '-'} → ${newFullAddr}`);
     it.region = newRegion || it.region;
     it.receiveAddr = newFullAddr;
@@ -6377,8 +6377,7 @@ function getCustomerAddresses(cust) {
 }
 
 function formatCustAddrOption(a) {
-  const area = [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('');
-  return `${a.unit || ''}${a.unit && area ? ' · ' : ''}${area}`;
+  return [a.prov, a.city, a.dist, a.detail].filter(Boolean).join('');
 }
 
 function getSelectedCreateCustomer() {
@@ -6617,7 +6616,7 @@ function submitNewOrder() {
   validRows.forEach((r, i) => {
     const addrObj = custAddrs.find(a => a.id === (r.addrId || hdrAddrId)) || custAddrs[0];
     const rowRegion = addrObj ? `${(addrObj.prov || '').replace(/[省市]$/, '')}${(addrObj.city || '').replace(/[市州]$/, '')}` : (cust.region || '湖北武汉');
-    const rowFullAddr = addrObj ? [addrObj.unit, [addrObj.prov, addrObj.city, addrObj.dist, addrObj.detail].filter(Boolean).join('')].filter(Boolean).join(' · ') : (cust.addr || rowRegion);
+    const rowFullAddr = addrObj ? [addrObj.prov, addrObj.city, addrObj.dist, addrObj.detail].filter(Boolean).join('') : (cust.addr || rowRegion);
     const rowReqDate = r.requiredDate || reqDate;
     const newItem = {
       id: Date.now() + i, orderNo, customerName, creatorName, deptName, orderDate, requiredDate: rowReqDate,
