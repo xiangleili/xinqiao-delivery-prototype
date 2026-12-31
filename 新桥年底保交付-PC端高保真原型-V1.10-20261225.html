@@ -2641,16 +2641,18 @@ tr.split-exp-row > td{background:#FAFBFD !important;padding:12px 18px 14px 44px 
               <table>
                 <thead>
                   <tr>
-                    <th style="width:46px;">序号</th>
-                    <th style="width:230px;"><span class="req">*</span>产品选择</th>
-                    <th style="width:100px;">存货编码</th>
-                    <th style="width:92px;">产品编号</th>
-                    <th style="width:72px;">产品类型</th>
-                    <th style="width:110px;"><span class="req">*</span>订单数量 (kg)</th>
-                    <th style="width:140px;"><span class="req">*</span>要求到货日期</th>
-                    <th style="width:82px;text-align:center;">订单性质</th>
-                    <th style="min-width:260px;"><span class="req">*</span>收货地址</th>
-                    <th class="col-action" style="width:64px;">操作</th>
+                    <th style="width:44px;text-align:center;">序号</th>
+                    <th style="width:200px;"><span class="req">*</span>产品选择</th>
+                    <th style="width:90px;">存货编码</th>
+                    <th style="width:84px;">产品编号</th>
+                    <th style="width:66px;">产品类型</th>
+                    <th style="width:96px;"><span class="req">*</span>订单数量 (kg)</th>
+                    <th style="width:130px;"><span class="req">*</span>要求到货日期</th>
+                    <th style="width:70px;text-align:center;">订单性质</th>
+                    <th style="min-width:210px;"><span class="req">*</span>收货地址</th>
+                    <th style="width:88px;">收货人姓名</th>
+                    <th style="width:116px;">收货人电话</th>
+                    <th class="col-action" style="width:56px;">操作</th>
                   </tr>
                 </thead>
                 <tbody id="createItemsTbody"></tbody>
@@ -6445,6 +6447,7 @@ function updateCreateRowAddrId(uid, addrId) {
   if (!row) return;
   row.addrId = addrId;
   row.addrCustom = true;
+  renderCreatePage();
 }
 
 function getCreateRowNatureHtml(orderDate, reqDate) {
@@ -6472,12 +6475,13 @@ function renderCreatePage() {
   tbody.innerHTML = state.createRows.map((row, idx) => {
     const rDate = row.requiredDate || defReqDate;
     const rowAddrId = (row.addrId && custAddrs.some(a => a.id === row.addrId)) ? row.addrId : hdrAddrId;
+    const rowAddrObj = custAddrs.find(a => a.id === rowAddrId) || custAddrs[0] || null;
     const addrSelectHtml = custAddrs.length
       ? `<select class="select" style="width:100%;" onchange="updateCreateRowAddrId(${row.uid}, this.value)">${custAddrs.map(a => `<option value="${a.id}" ${a.id === rowAddrId ? 'selected' : ''}>${formatCustAddrOption(a)}</option>`).join('')}</select>`
       : `<select class="select" style="width:100%;" disabled><option value="">请先选择客户</option></select>`;
     return `
     <tr>
-      <td>${idx + 1}</td>
+      <td style="text-align:center;">${idx + 1}</td>
       <td>
         <div class="combo" id="combo-prod-${row.uid}">
           <input class="combo-input" id="inpProd-${row.uid}" value="${row.name ? row.code + ' ' + row.name : ''}" placeholder="搜索存货编码/编号/名称" autocomplete="off"
@@ -6489,10 +6493,12 @@ function renderCreatePage() {
       <td class="fw-500 text-main">${row.inventoryCode || '<span class="muted">-</span>'}</td>
       <td class="fw-500 text-main">${row.code || '<span class="muted">-</span>'}</td>
       <td>${row.type ? getProductTypeName(row.type) : '<span class="muted">-</span>'}</td>
-      <td><input class="input" type="number" min="1" style="width:88px" value="${row.qty}" onchange="updateCreateRowQty(${row.uid}, this.value)" /></td>
-      <td><input class="input" type="date" style="width:132px" value="${rDate}" onchange="updateCreateRowReqDate(${row.uid}, this.value)" /></td>
+      <td><input class="input" type="number" min="1" style="width:82px" value="${row.qty}" onchange="updateCreateRowQty(${row.uid}, this.value)" /></td>
+      <td><input class="input" type="date" style="width:124px" value="${rDate}" onchange="updateCreateRowReqDate(${row.uid}, this.value)" /></td>
       <td style="text-align:center;">${getCreateRowNatureHtml(orderDate, rDate)}</td>
       <td>${addrSelectHtml}</td>
+      <td>${rowAddrObj?.receiver || '<span class="muted">-</span>'}</td>
+      <td>${rowAddrObj?.phone || '<span class="muted">-</span>'}</td>
       <td class="col-action">
         <div class="table-actions">
           <button class="btn-link danger" onclick="removeCreateRow(${row.uid})">删除</button>
@@ -6645,6 +6651,7 @@ function submitNewOrder() {
       id: Date.now() + i, orderNo, customerName, creatorName, deptName, orderDate, requiredDate: rowReqDate,
       originalRequiredDate: rowReqDate,
       region: rowRegion, receiveAddr: rowFullAddr,
+      receiver: addrObj?.receiver || '', receiverPhone: addrObj?.phone || '',
       inventoryCode: r.inventoryCode || '', productCode: r.code, productName: r.name, productType: r.type, orderQty: r.qty,
       currentStage: 'WAREHOUSE', stageEnteredDate: TODAY,
       involvePurchase: null, involveTechEval: null, involveRawQc: null, involveProduction: null,
